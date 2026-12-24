@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sudoku</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2350b8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="icon" href="icono.png">
+<style>
+:root{color-scheme:light;--azul:#2350b8;--noche:#14275e;--rosa:#ff5fa2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--azul);color:#fff;font:16px/1.45 "Avenir Next","Trebuchet MS",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:46px;padding:8px 10px;cursor:pointer;background:var(--noche);color:#fff;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.p{background:var(--rosa);color:#2a0716}
+.v{height:100%;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#menu{overflow-y:auto}
+#menu>div{max-width:720px;margin:auto}
+#casa{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:700}
+h1{font-size:clamp(34px,9vw,52px);line-height:1.05;margin:8px 0}
+#menu p{margin:0 0 16px;max-width:48ch}
+#sigue,#son{width:100%;margin-bottom:14px}
+#difs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding-bottom:20px}
+#difs button{background:#fff;color:var(--noche);text-align:left;padding:12px 14px;display:grid;gap:2px;align-content:start;min-height:124px}
+#difs b{font-size:23px;line-height:1.1}
+#difs span{font-size:14px;font-weight:500;line-height:1.3}
+#difs i{font-style:normal;font-size:14px;color:#b3125f;align-self:end}
+#juego{display:flex;flex-direction:column;gap:10px;max-width:620px;margin:auto}
+#top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+#top button{justify-self:start;padding:8px 16px}
+#nom{font-size:20px;font-weight:800;text-align:center;line-height:1.1}
+#nom small{display:block;font-size:14px;font-weight:500}
+#reloj{font-size:22px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+#caja{flex:1;min-height:0;display:grid;place-items:center;container-type:size}
+#tab{width:min(100cqw,100cqh);height:min(100cqw,100cqh);display:grid;background:var(--noche);border:3px solid var(--noche);border-radius:8px;gap:1px;overflow:hidden}
+#tab button{border-radius:0;min-height:0;padding:0;background:#fff;color:#1d4fd0;font-weight:700;line-height:1;display:grid;place-items:center;overflow:hidden}
+#tab button:focus-visible{outline:0}
+#tab .dada{color:#0b1636;font-weight:800}
+#tab .vec{background:#e6eeff}
+#tab .igual{background:#b9d0ff}
+#tab .sel{background:#ffb3d3}
+#tab .mal{color:#c4001d;background:#ffd6d6}
+#tab .mal.sel{background:#ff9d9d}
+#tab .der{border-right:3px solid var(--noche)}
+#tab .aba{border-bottom:3px solid var(--noche)}
+#tab .not{display:grid;width:100%;height:100%;place-items:center;font-weight:600;color:#33447a;line-height:1}
+#her{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#her button{font-size:15px;padding:8px 2px}
+#her [aria-pressed=true]{background:var(--rosa);color:#2a0716}
+#pad{display:grid;gap:8px}
+#pad button{background:#fff;color:var(--noche);font-size:27px;line-height:1;padding:0;min-height:50px}
+#pad button.fin{background:#3f69c9;color:#b9ccf5}
+#aviso{position:fixed;inset:0;background:#14275e;display:grid;place-items:center;padding:20px;text-align:center}
+#aviso>div{max-width:380px;width:100%}
+#aviso h2{font-size:36px;line-height:1.05;margin:0 0 8px}
+#aviso p{margin:0 0 18px;font-size:17px}
+#bot{display:grid;gap:10px}
+#bot button:not(.p){background:#fff;color:var(--noche)}
+@media(min-aspect-ratio:1/1) and (max-height:600px){
+ #juego{display:grid;max-width:none;grid-template-columns:auto 1fr;grid-template-rows:auto auto 1fr}
+ #caja{grid-row:1/4;width:calc(100vh - 28px);height:calc(100vh - 28px)}
+ #pad button{min-height:44px}
+}
+</style>
+</head>
+<body>
+<main id="menu" class="v"><div>
+  <a id="casa" href="./">← Todos los juegos</a>
+  <h1>Sudoku</h1>
+  <p>Llena el tablero sin repetir números en ninguna fila, columna ni cuadro. Cada tablero es nuevo y tiene una sola solución.</p>
+  <button id="sigue" class="p"></button>
+  <div id="difs"></div>
+  <button id="son"></button>
+</div></main>
+
+<main id="juego" class="v" hidden>
+  <div id="top"><button id="pausa">Pausa</button><div id="nom"></div><div id="reloj"></div></div>
+  <div id="caja"><div id="tab" role="group" aria-label="Tablero de sudoku"></div></div>
+  <div id="her"><button id="des">Deshacer</button><button id="bor">Borrar</button><button id="notas" aria-pressed="false">Notas</button><button id="pista">Pista</button></div>
+  <div id="pad"></div>
+</main>
+
+<div id="aviso" role="dialog" aria-modal="true" hidden><div><h2 id="at"></h2><p id="ap"></p><div id="bot"></div></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+// n: tamaño, w y h: ancho y alto de cada cuadro, da: números que ya vienen puestos, facil: sale solo con pasos directos
+const DIF=[
+ {t:'Mini 4 × 4',d:'Para empezar o para niños',n:4,w:2,h:2,da:7,facil:1},
+ {t:'Mini 6 × 6',d:'Un poco más grande',n:6,w:3,h:2,da:16,facil:1},
+ {t:'Fácil',d:'9 × 9 con muchos números puestos',n:9,w:3,h:3,da:42,facil:1},
+ {t:'Medio',d:'9 × 9, hay que pensarle',n:9,w:3,h:3,da:34,facil:1},
+ {t:'Difícil',d:'9 × 9 con pocos números puestos',n:9,w:3,h:3,da:29},
+ {t:'Experto',d:'9 × 9 con muy pocos números puestos',n:9,w:3,h:3,da:25}
+];
+const K='sudoku';
+let g={m:{},n:{},p:null};
+try{g=Object.assign(g,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(g))}catch(e){}};
+// El sonido se comparte con los otros juegos
+let son=true;try{son=JSON.parse(localStorage.getItem('busca60')||'{}').son!==false}catch(e){}
+function cambiaSon(){son=!son;try{const o=JSON.parse(localStorage.getItem('busca60')||'{}');o.son=son;localStorage.setItem('busca60',JSON.stringify(o))}catch(e){}if(son){despierta();suena('pista')}}
+const mmss=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const rev=a=>{for(let k=a.length-1;k>0;k--){const z=Math.floor(Math.random()*(k+1));[a[k],a[z]]=[a[z],a[k]]}return a};
+const cu=(i,d)=>{const f=i/d.n|0,c=i%d.n;return (f/d.h|0)*d.h+(c/d.w|0)};
+
+// Sonidos
+let ac=null;
+function despierta(){if(!son)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){ac=null}}
+for(const x of['pointerdown','pointerup','click'])document.addEventListener(x,despierta,true);
+function nota(f,en,dur,vol,tipo,f2){
+  const t=ac.currentTime+en,o=ac.createOscillator(),v=ac.createGain();
+  o.type=tipo||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+dur+.02);
+}
+const SON={
+  bien:()=>{nota(587,0,.18,.2,'triangle');nota(880,.07,.2,.12,'triangle')},
+  mal:()=>{nota(190,0,.16,.16,'square',120);nota(140,.13,.2,.16,'square',80)},
+  apunta:()=>nota(700,0,.05,.08),
+  borra:()=>nota(480,0,.12,.12,'sine',240),
+  pista:()=>[880,1175,1568].forEach((f,k)=>nota(f,k*.09,.25,.12)),
+  linea:()=>[659,784,988].forEach((f,k)=>nota(f,.1+k*.08,.22,.16,'triangle')),
+  gana:()=>[523,659,784,1047,784,1047,1319].forEach((f,k)=>{nota(f,k*.11,k===6?.7:.2,.2,'triangle');nota(f/2,k*.11,k===6?.7:.2,.09)})
+};
+function suena(x){if(son&&ac)try{SON[x]()}catch(e){}}
+
+// Cuenta soluciones (hasta "lim") y deja la primera en "sal"
+function resuelve(a,d,lim,sal){
+  const n=d.n,F=Array(n).fill(0),C=Array(n).fill(0),Q=Array(n).fill(0),todo=(1<<n)-1;a=a.slice();
+  for(let i=0;i<n*n;i++)if(a[i]){const b=1<<a[i]-1;F[i/n|0]|=b;C[i%n]|=b;Q[cu(i,d)]|=b}
+  let tot=0;
+  (function va(){
+    let m=-1,mb=0,mc=99;
+    for(let i=0;i<n*n;i++)if(!a[i]){
+      const l=todo&~(F[i/n|0]|C[i%n]|Q[cu(i,d)]);let c=0;for(let x=l;x;x&=x-1)c++;
+      if(c<mc){m=i;mb=l;mc=c;if(c<2)break}
+    }
+    if(m<0){if(!tot&&sal)for(let i=0;i<a.length;i++)sal[i]=a[i];tot++;return}
+    const op=[];for(let v=1;v<=n;v++)if(mb&1<<v-1)op.push(v);
+    for(const v of rev(op)){const b=1<<v-1,f=m/n|0,c=m%n,q=cu(m,d);
+      a[m]=v;F[f]|=b;C[c]|=b;Q[q]|=b;va();a[m]=0;F[f]&=~b;C[c]&=~b;Q[q]&=~b;
+      if(tot>=lim)return}
+  })();
+  return tot;
+}
+const grupos=d=>{const G=[];for(let k=0;k<d.n;k++){const f=[],c=[],q=[];for(let i=0;i<d.n*d.n;i++){if((i/d.n|0)===k)f.push(i);if(i%d.n===k)c.push(i);if(cu(i,d)===k)q.push(i)}G.push(f,c,q)}return G};
+// ¿Sale solo con pasos directos (una única opción), sin adivinar?
+function directo(a,d,G){
+  a=a.slice();const libre=(i,v)=>!a[i]&&!G.some(x=>x.includes(i)&&x.some(k=>a[k]===v));
+  for(let sig=true;sig;){sig=false;
+    for(let i=0;i<a.length;i++)if(!a[i]){const o=[];for(let v=1;v<=d.n;v++)if(libre(i,v))o.push(v);if(o.length===1){a[i]=o[0];sig=true}}
+    for(const x of G)for(let v=1;v<=d.n;v++){const o=x.filter(i=>libre(i,v));if(o.length===1&&!x.some(i=>a[i]===v)){a[o[0]]=v;sig=true}}
+  }
+  return a.every(Boolean);
+}
+function crea(d){
+  const G=grupos(d);let mejor=null;
+  for(let k=0;k<30;k++){
+    const sol=[];resuelve(Array(d.n*d.n).fill(0),d,1,sol);
+    const a=sol.slice();let q=a.length;
+    for(const i of rev(a.map((_,x)=>x))){if(q<=d.da)break;const v=a[i];a[i]=0;if(resuelve(a,d,2)===1)q--;else a[i]=v}
+    if(!mejor||q<mejor.q)mejor={dada:a,sol,q};
+    if(d.facil?directo(a,d,G):q<=d.da||k>=5)return{dada:a,sol,q};
+  }
+  return mejor;
+}
+
+let p=null,sel=-1,notas=false,corre=false,ult=0,G=[],celdas=[];
+function menu(){
+  corre=false;p=null;$('juego').hidden=$('aviso').hidden=true;$('menu').hidden=false;
+  $('sigue').hidden=!g.p;if(g.p)$('sigue').textContent=`Continuar partida: ${DIF[g.p.i].t}, ${mmss(g.p.seg)}`;
+  $('son').textContent=son?'Sonido: activado':'Sonido: apagado';
+  $('difs').innerHTML=DIF.map((d,i)=>`<button data-i="${i}"><b>${d.t}</b><span>${d.d}</span><i>${g.n[i]?`${g.n[i]} ${g.n[i]===1?'resuelto':'resueltos'}, mejor tiempo ${mmss(g.m[i])}`:'Sin resolver todavía'}</i></button>`).join('');
+}
+function nueva(i){
+  const c=crea(DIF[i]);
+  g.p={i,dada:c.dada,sol:c.sol,val:c.dada.slice(),not:c.dada.map(()=>0),seg:0,mal:0,pis:0,his:[]};guarda();abre();
+}
+function abre(){
+  p=g.p;const d=DIF[p.i],n=d.n;G=grupos(d);sel=-1;notas=false;
+  $('menu').hidden=$('aviso').hidden=true;$('juego').hidden=false;
+  $('tab').style.gridTemplate=`repeat(${n},minmax(0,1fr))/repeat(${n},minmax(0,1fr))`;
+  $('tab').innerHTML=p.val.map((_,i)=>{const f=i/n|0,c=i%n;return `<button data-c="${i}" class="${(c+1)%d.w===0&&c<n-1?'der ':''}${(f+1)%d.h===0&&f<n-1?'aba':''}"></button>`}).join('');
+  celdas=[...$('tab').children];celdas.forEach(b=>b.dataset.b=b.className);
+  $('pad').style.gridTemplateColumns=`repeat(${n===9?5:n===6?6:4},1fr)`;
+  $('pad').innerHTML=Array.from({length:n},(_,k)=>`<button data-v="${k+1}">${k+1}</button>`).join('');
+  corre=true;ult=performance.now();pinta();
+}
+function pinta(){
+  const d=DIF[p.i],n=d.n,v=sel>=0?p.val[sel]:0,cq=100/n;
+  celdas.forEach((b,i)=>{
+    const x=p.val[i],mal=x&&x!==p.sol[i];
+    b.className=b.dataset.b+(p.dada[i]?' dada':'')+(i===sel?' sel':v&&x===v?' igual':sel>=0&&G.some(q=>q.includes(i)&&q.includes(sel))?' vec':'')+(mal?' mal':'');
+    b.style.fontSize=`calc(min(100cqw,100cqh)*${(.62/n).toFixed(4)})`;
+    b.setAttribute('aria-label',`Fila ${(i/n|0)+1}, columna ${i%n+1}: ${x||'vacía'}`);
+    if(x)b.textContent=x;
+    else if(p.not[i])b.innerHTML=`<span class="not" style="grid-template-columns:repeat(${d.w},1fr);font-size:calc(min(100cqw,100cqh)*${(.27/n).toFixed(4)})">${Array.from({length:n},(_,k)=>`<span>${p.not[i]&1<<k?k+1:'&nbsp;'}</span>`).join('')}</span>`;
+    else b.textContent='';
+  });
+  [...$('pad').children].forEach((b,k)=>b.classList.toggle('fin',p.val.filter((x,i)=>x===k+1&&p.sol[i]===x).length===n));
+  $('notas').setAttribute('aria-pressed',notas);
+  $('nom').innerHTML=`${d.t}<small>Errores: ${p.mal}</small>`;$('reloj').textContent=mmss(p.seg);
+}
+const copia=()=>{p.his.push([p.val.slice(),p.not.slice()]);if(p.his.length>300)p.his.shift()};
+function escribe(i,v){
+  p.val[i]=v;p.not[i]=0;
+  if(v===p.sol[i])G.forEach(q=>{if(q.includes(i))q.forEach(k=>p.not[k]&=~(1<<v-1))});
+}
+function tras(i){
+  guarda();pinta();
+  if(p.val.every((x,k)=>x===p.sol[k]))return gana();
+  if(G.some(q=>q.includes(i)&&q.every(k=>p.val[k]===p.sol[k])))suena('linea');
+}
+function numero(v){
+  if(!corre||sel<0||v>DIF[p.i].n||p.dada[sel]||p.val[sel]===p.sol[sel])return;
+  copia();
+  if(notas){p.val[sel]=0;p.not[sel]^=1<<v-1;suena('apunta');guarda();pinta();return}
+  if(p.val[sel]===v){p.his.pop();return}
+  escribe(sel,v);if(v===p.sol[sel])suena('bien');else{p.mal++;suena('mal')}
+  tras(sel);
+}
+function borra(){if(!corre||sel<0||p.dada[sel]||!(p.val[sel]||p.not[sel]))return;copia();p.val[sel]=p.not[sel]=0;suena('borra');guarda();pinta()}
+function deshace(){if(!corre||!p.his.length)return;[p.val,p.not]=p.his.pop();suena('borra');guarda();pinta()}
+function pista(){
+  if(!corre)return;
+  let i=sel;if(i<0||p.val[i]===p.sol[i]){const o=rev(p.val.map((x,k)=>x===p.sol[k]?-1:k).filter(k=>k>=0));i=o[0]}
+  copia();sel=i;p.pis++;escribe(i,p.sol[i]);suena('pista');tras(i);
+}
+function aviso(t,x,bs){
+  $('at').textContent=t;$('ap').textContent=x;$('bot').innerHTML='';
+  bs.forEach(([y,f],k)=>{const b=document.createElement('button');b.textContent=y;if(!k)b.className='p';b.onclick=f;$('bot').append(b)});
+  $('aviso').hidden=false;$('bot').firstChild.focus();
+}
+function gana(){
+  corre=false;const {i,seg,mal,pis}=p,ant=g.m[i],rec=!ant||seg<ant;
+  g.n[i]=(g.n[i]||0)+1;if(rec)g.m[i]=seg;g.p=null;guarda();setTimeout(()=>suena('gana'),200);
+  const bs=[['Otro igual',()=>nueva(i)],['Elegir dificultad',menu]];
+  if(i+1<DIF.length)bs.splice(1,0,[`Subir a ${DIF[i+1].t}`,()=>nueva(i+1)]);
+  setTimeout(()=>aviso('¡Sudoku resuelto!',`Tiempo: ${mmss(seg)}. Errores: ${mal}. Pistas: ${pis}.`+(rec&&ant?' ¡Nuevo récord!':''),bs),900);
+}
+function pausa(){
+  if(!corre)return;corre=false;guarda();
+  aviso('En pausa','Tu partida queda guardada aunque cierres el juego.',[['Continuar',()=>{corre=true;ult=performance.now();$('aviso').hidden=true}],[son?'Apagar sonido':'Activar sonido',e=>{cambiaSon();e.target.textContent=son?'Apagar sonido':'Activar sonido'}],['Volver al menú',menu]]);
+}
+setInterval(()=>{const a=performance.now(),d=(a-ult)/1000;ult=a;if(!corre)return;const s=p.seg|0;p.seg+=d;if((p.seg|0)!==s){$('reloj').textContent=mmss(p.seg);if((p.seg|0)%5===0)guarda()}},250);
+$('tab').onclick=e=>{const b=e.target.closest('[data-c]');if(b&&corre){sel=+b.dataset.c;pinta()}};
+$('pad').onclick=e=>{const b=e.target.closest('[data-v]');if(b)numero(+b.dataset.v)};
+$('des').onclick=deshace;$('bor').onclick=borra;$('pista').onclick=pista;$('pausa').onclick=pausa;
+$('notas').onclick=()=>{if(corre){notas=!notas;pinta()}};
+$('sigue').onclick=abre;$('son').onclick=()=>{cambiaSon();menu()};
+$('difs').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;
+  if(g.p)aviso('¿Empezar otro tablero?',`Tienes una partida de ${DIF[g.p.i].t} a medias y se perdería.`,[['Continuar la que tengo',abre],['Empezar uno nuevo',()=>nueva(i)],['Cancelar',menu]]);else nueva(i)};
+document.addEventListener('keydown',e=>{
+  if(!corre||e.ctrlKey||e.metaKey)return;const n=DIF[p.i].n,m={ArrowUp:-n,ArrowDown:n,ArrowLeft:-1,ArrowRight:1}[e.key];
+  if(m){e.preventDefault();sel=sel<0?0:(sel+m+n*n)%(n*n);pinta()}
+  else if(/^[1-9]$/.test(e.key))numero(+e.key);else if(e.key==='Backspace'||e.key==='Delete')borra();else if(e.key==='n')$('notas').click()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pausa()});
+menu();
+}
+</script>
+</body>
+</html>
