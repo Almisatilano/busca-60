@@ -124,6 +124,11 @@ function nota(f,en,dur,vol,tipo,f2){
   o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+dur+.02);
 }
 const SON={
+  inicio:()=>[392,523,659].forEach((f,k)=>nota(f,.06+k*.09,.18,.13,'triangle')),
+  record:()=>[784,784,784,1047,988,1047,1568].forEach((f,k)=>nota(f,.5+k*.12,k===6?.6:.13,.13,'triangle')),
+  boton:()=>nota(520,0,.07,.1,'sine',680),
+  elige:()=>nota(880,0,.035,.05,'triangle'),
+  nueve:()=>[523,659,784,1047].forEach((f,k)=>nota(f,.12+k*.07,.2,.14,'triangle')),
   bien:()=>{nota(587,0,.18,.2,'triangle');nota(880,.07,.2,.12,'triangle')},
   mal:()=>{nota(190,0,.16,.16,'square',120);nota(140,.13,.2,.16,'square',80)},
   apunta:()=>nota(700,0,.05,.08),
@@ -132,7 +137,9 @@ const SON={
   linea:()=>[659,784,988].forEach((f,k)=>nota(f,.1+k*.08,.22,.16,'triangle')),
   gana:()=>[523,659,784,1047,784,1047,1319].forEach((f,k)=>{nota(f,k*.11,k===6?.7:.2,.2,'triangle');nota(f/2,k*.11,k===6?.7:.2,.09)})
 };
-function suena(x){if(son&&ac)try{SON[x]()}catch(e){}}
+// Clic de los botones de menús y avisos
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.closest('#menu,#aviso,#top')&&b.id!=='son')suena('boton')},true);
+function suena(x,a){if(son&&ac)try{SON[x](a)}catch(e){}}
 
 // Cuenta soluciones (hasta "lim") y deja la primera en "sal"
 function resuelve(a,d,lim,sal){
@@ -194,7 +201,7 @@ function abre(){
   celdas=[...$('tab').children];celdas.forEach(b=>b.dataset.b=b.className);
   $('pad').style.gridTemplateColumns=`repeat(${n===9?5:n===6?6:4},1fr)`;
   $('pad').innerHTML=Array.from({length:n},(_,k)=>`<button data-v="${k+1}">${k+1}</button>`).join('');
-  corre=true;ult=performance.now();pinta();
+  corre=true;ult=performance.now();pinta();suena('inicio');
 }
 function pinta(){
   const d=DIF[p.i],n=d.n,v=sel>=0?p.val[sel]:0,cq=100/n;
@@ -219,7 +226,10 @@ function escribe(i,v){
 function tras(i){
   guarda();pinta();
   if(p.val.every((x,k)=>x===p.sol[k]))return gana();
-  if(G.some(q=>q.includes(i)&&q.every(k=>p.val[k]===p.sol[k])))suena('linea');
+  // Terminar un número en todo el tablero suena distinto a completar una fila, columna o cuadro
+  const v=p.val[i];
+  if(v===p.sol[i]&&p.val.filter((x,k)=>x===v&&p.sol[k]===v).length===DIF[p.i].n)suena('nueve');
+  else if(G.some(q=>q.includes(i)&&q.every(k=>p.val[k]===p.sol[k])))suena('linea');
 }
 function numero(v){
   if(!corre||sel<0||v>DIF[p.i].n||p.dada[sel]||p.val[sel]===p.sol[sel])return;
@@ -247,14 +257,14 @@ function gana(){
   g.n[i]=(g.n[i]||0)+1;if(rec)g.m[i]=seg;g.p=null;guarda();setTimeout(()=>suena('gana'),200);
   const bs=[['Otro igual',()=>nueva(i)],['Elegir dificultad',menu]];
   if(i+1<DIF.length)bs.splice(1,0,[`Subir a ${DIF[i+1].t}`,()=>nueva(i+1)]);
-  setTimeout(()=>aviso('¡Sudoku resuelto!',`Tiempo: ${mmss(seg)}. Errores: ${mal}. Pistas: ${pis}.`+(rec&&ant?' ¡Nuevo récord!':''),bs),900);
+  setTimeout(()=>{if(rec&&ant)suena('record');aviso('¡Sudoku resuelto!',`Tiempo: ${mmss(seg)}. Errores: ${mal}. Pistas: ${pis}.`+(rec&&ant?' ¡Nuevo récord!':''),bs)},900);
 }
 function pausa(){
   if(!corre)return;corre=false;guarda();
   aviso('En pausa','Tu partida queda guardada aunque cierres el juego.',[['Continuar',()=>{corre=true;ult=performance.now();$('aviso').hidden=true}],[son?'Apagar sonido':'Activar sonido',e=>{cambiaSon();e.target.textContent=son?'Apagar sonido':'Activar sonido'}],['Volver al menú',menu]]);
 }
 setInterval(()=>{const a=performance.now(),d=(a-ult)/1000;ult=a;if(!corre)return;const s=p.seg|0;p.seg+=d;if((p.seg|0)!==s){$('reloj').textContent=mmss(p.seg);if((p.seg|0)%5===0)guarda()}},250);
-$('tab').onclick=e=>{const b=e.target.closest('[data-c]');if(b&&corre){sel=+b.dataset.c;pinta()}};
+$('tab').onclick=e=>{const b=e.target.closest('[data-c]');if(b&&corre){sel=+b.dataset.c;pinta();suena('elige')}};
 $('pad').onclick=e=>{const b=e.target.closest('[data-v]');if(b)numero(+b.dataset.v)};
 $('des').onclick=deshace;$('bor').onclick=borra;$('pista').onclick=pista;$('pausa').onclick=pausa;$('todos').onclick=()=>{guarda();location.href='./'};
 $('notas').onclick=()=>{if(corre){notas=!notas;pinta()}};

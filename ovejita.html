@@ -51,6 +51,9 @@ Object.assign(SON,{
   campana:()=>[1319,1047,1319,1568].forEach((f,k)=>nota(f,k*.1,.4,.13)),
   huye:()=>{nota(300,0,.35,.15,'triangle',1200)},
   fruta:()=>[784,988,1175].forEach((f,k)=>nota(f,k*.07,.18,.16,'triangle')),
+  cerca:()=>{nota(95,0,.09,.2,'sine',70);nota(95,.14,.09,.15,'sine',70)},
+  acaba:()=>nota(1319,0,.07,.09),
+  sale:()=>{nota(880,0,.1,.1);nota(1175,.1,.16,.1)},
   atrapa:()=>{nota(520,0,.5,.2,'triangle',130);nota(260,.1,.5,.1,'sine',70)}
 });
 // Laberinto propio de cada nivel: simétrico y sin callejones sin salida
@@ -96,7 +99,7 @@ function coloca(){
   const n=Math.min(4,2+Math.floor((J.n-1)/2));
   J.l=Array.from({length:n},(_,i)=>({i,x:CASA[0],y:CASA[1],d:-1,f:0,e:'casa',t:1+i*2.500}));
   $('act').innerHTML=J.l.map(l=>`<use href="#lobo" width="24" height="24" x="-2" y="-2"/>`).join('')+'<use href="#oveja" width="25" height="25" x="-2.500" y="-3"/>';
-  J.a=[...$('act').children];J.esp=1.300;$('listo').textContent='¿Lista?';datos();pinta();cor=true;ult=performance.now();
+  J.a=[...$('act').children];J.esp=1.300;suena('inicio');$('listo').textContent='¿Lista?';datos();pinta();cor=true;ult=performance.now();
 }
 function datos(){$('nom').innerHTML=`Nivel ${J.n}<small><span role="img" aria-label="${J.vidas} oportunidades">${'♥'.repeat(J.vidas)+'♡'.repeat(3-J.vidas)}</span></small>`;$('pts').innerHTML=`${J.pts}<small>Récord: ${Math.max(g.rec,J.pts)}</small>`}
 const pos=a=>[a.x+(a.d<0?0:DX[a.d]*a.f),a.y+(a.d<0?0:DY[a.d]*a.f)];
@@ -115,7 +118,7 @@ function eligeO(o){if(o.q>=0&&libre(o.x,o.y,o.q))return o.q;return o.d>=0&&libre
 function llegaO(o){
   const c=o.y*W+o.x;
   if(J.flor.delete(c)){J.el[c].remove();J.pts+=10;J.com++;suena('come',J.com);datos();
-    if(J.com===Math.floor(J.tot/2)){J.man=9;$('mz').innerHTML=`<use href="#manzana" x="${CASA[0]*C}" y="${11*C}" width="20" height="20"/>`;J.mc=lugarM()}}
+    if(J.com===Math.floor(J.tot/2)){J.man=9;$('mz').innerHTML=`<use href="#manzana" x="${CASA[0]*C}" y="${11*C}" width="20" height="20"/>`;J.mc=lugarM();suena('sale')}}
   if(J.camp.delete(c)){J.el[c].remove();J.pts+=50;J.racha=0;J.miedo=Math.max(3,8-J.n*.4);J.l.forEach(l=>{if(l.e==='anda')voltea(l)});suena('campana');datos()}
   if(J.man>0&&c===J.mc){J.man=0;$('mz').innerHTML='';J.pts+=300;suena('fruta');datos()}
 }
@@ -153,6 +156,10 @@ function avanza(dt){
       else return alcanza();
     }
   }
+  // Avisos: latido si un lobo está cerca y tic cuando a los lobos se les pasa el susto
+  J.son=(J.son||0)-dt;
+  if(J.son<=0){if(J.miedo>0&&J.miedo<2){suena('acaba');J.son=.33}
+    else if(J.miedo<=0&&J.l.some(l=>{const [a,b]=pos(l),[c,e]=pos(o);return l.e==='anda'&&Math.abs(a-c)+Math.abs(b-e)<3.500})){suena('cerca');J.son=.62}}
   if(!J.flor.size&&!J.camp.size)completa();
 }
 function record(){const n=J.pts>g.rec;if(n)g.rec=J.pts;graba('ovejita',g);return n}
@@ -163,7 +170,7 @@ function alcanza(){
 }
 function completa(){
   cor=false;suena('gana');J.pts+=J.vidas*100;g.niv=Math.max(g.niv,J.n+1);const n=record(),mi=J;datos();
-  setTimeout(()=>{if(J===mi)aviso('¡De vuelta con su pastor!',`Terminaste el nivel ${mi.n} con ${mi.pts} puntos.`+(n?' ¡Nuevo récord!':''),[['Siguiente nivel',()=>nivel(mi.n+1,mi.pts,mi.vidas)],['Volver al menú',menu]])},900);
+  setTimeout(()=>{if(J!==mi)return;if(n)suena('record');aviso('¡De vuelta con su pastor!',`Terminaste el nivel ${mi.n} con ${mi.pts} puntos.`+(n?' ¡Nuevo récord!':''),[['Siguiente nivel',()=>nivel(mi.n+1,mi.pts,mi.vidas)],['Volver al menú',menu]])},900);
 }
 function cuadro(a){const dt=Math.min(.05,(a-ult)/1000);ult=a;if(cor&&J){avanza(dt);if(J)pinta()}requestAnimationFrame(cuadro)}
 requestAnimationFrame(cuadro);

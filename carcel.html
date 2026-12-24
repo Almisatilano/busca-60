@@ -196,6 +196,10 @@ function nota(f,en,dur,vol,tipo,f2){
   o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+dur+.02);
 }
 const SON={
+  inicio:()=>[392,523,659].forEach((f,k)=>nota(f,.06+k*.09,.18,.13,'triangle')),
+  estrella:n=>{for(let k=0;k<n;k++){nota(1175*1.122**(k*2),.55+k*.22,.35,.13);nota(2350*1.122**(k*2),.55+k*.22,.2,.05)}},
+  record:()=>[784,784,784,1047,988,1047,1568].forEach((f,k)=>nota(f,.5+k*.12,k===6?.6:.13,.13,'triangle')),
+  boton:()=>nota(520,0,.07,.1,'sine',680),
   jala:()=>{nota(230,0,.14,.16,'sawtooth',330);nota(420,.06,.09,.07,'triangle',520)},
   paso:()=>nota(210,0,.05,.09,'triangle',150),
   susto:()=>nota(620,0,.2,.13,'sine',1250),
@@ -205,7 +209,9 @@ const SON={
   pista:()=>[880,1175,1568].forEach((f,k)=>nota(f,k*.09,.25,.12)),
   gana:()=>[523,659,784,1047,784,1047,1319].forEach((f,k)=>{nota(f,k*.11,k===6?.7:.2,.2,'triangle');nota(f/2,k*.11,k===6?.7:.2,.09)})
 };
-function suena(x){if(son&&ac)try{SON[x]()}catch(e){}}
+// Clic de los botones de menús y avisos
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.closest('#menu,#aviso,#top')&&b.id!=='son')suena('boton')},true);
+function suena(x,a){if(son&&ac)try{SON[x](a)}catch(e){}}
 
 const T0=NIV.map(n=>tablero(n[0])),espera=ms=>new Promise(r=>setTimeout(r,ms));
 let T=null,j=null,turno=0;
@@ -231,7 +237,7 @@ function empieza(i){
    ${T.muro.map((m,c)=>m?`<rect x="${c%T.W*C}" y="${(c/T.W|0)*C}" width="${C}" height="${C}" fill="url(#lad)"/>`:'').join('')}
    <g id="gente"></g>`;
   dibuja();di(i===0&&!g.e[0]?'Desliza el dedo o toca una casilla para mover al policía.':'');datos();
-  if(!g.vio)ayuda();
+  suena('inicio');if(!g.vio)ayuda();
 }
 function dibuja(){
   $('gente').innerHTML=j.l.map(c=>`<g class="m" data-l="${c}" style="transform:${px(c)}"><use href="#ladron" width="${C}" height="${C}"/></g>`).join('')+`<g class="m" id="po" style="transform:${px(j.p)}"><use href="#poli" width="${C}" height="${C}"/></g>`;
@@ -330,7 +336,7 @@ function gana(){
   setTimeout(()=>{if(t===turno)suena('gana')},350);
   const bs=[['Repetir nivel',()=>empieza(i)],['Ver niveles',menu]];
   if(i+1<NIV.length)bs.unshift(['Siguiente nivel',()=>empieza(i+1)]);
-  setTimeout(()=>{if(t===turno)aviso('★'.repeat(e)+'☆'.repeat(3-e),i+1<NIV.length?'¡Todos al bote!':'¡Vaciaste las calles!',`Pasos: ${pasos}. Meta: ${m}.`+(pis?` Pistas: ${pis}. Sin pistas puedes ganar más estrellas.`:jal?' Sin jalar puedes ganar 3 estrellas.':rec&&ant?' ¡Nuevo récord!':''),bs)},1000);
+  setTimeout(()=>{if(t!==turno)return;suena(rec&&ant?'record':'estrella',e);aviso('★'.repeat(e)+'☆'.repeat(3-e),i+1<NIV.length?'¡Todos al bote!':'¡Vaciaste las calles!',`Pasos: ${pasos}. Meta: ${m}.`+(pis?` Pistas: ${pis}. Sin pistas puedes ganar más estrellas.`:jal?' Sin jalar puedes ganar 3 estrellas.':rec&&ant?' ¡Nuevo récord!':''),bs)},1000);
 }
 $('como').onclick=ayuda;
 $('son').onclick=()=>{cambiaSon();menu()};

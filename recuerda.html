@@ -100,6 +100,7 @@ Object.assign(SON,{
   telon:()=>nota(240,0,.5,.1,'triangle',120),
   abre:()=>nota(150,0,.5,.1,'triangle',330),
   bien:k=>{const f=523*2**([0,2,4,5,7,9,11,12,14,16,17,19][k%12]/12);nota(f,0,.2,.2,'triangle');nota(f*2,.04,.15,.07)},
+  perfecto:()=>[1047,1319,1568,2093].forEach((f,k)=>nota(f,k*.08,.3,.1)),
   tic:()=>nota(900,0,.05,.1,'square')
 });
 const cuantos=n=>Math.min(12,4+Math.floor((n-1)/2)),opciones=n=>Math.min(24,cuantos(n)*2+(n>10?2:0)+(n%2?0:1)),mirar=n=>(2.200+cuantos(n)*.75)*Math.max(.7,1-n*.015)*g.tie;
@@ -140,7 +141,7 @@ $('obj').onclick=e=>{
   if(J.hay.includes(b.dataset.o)){
     b.className='si';J.ok++;J.pts+=10*J.n;suena('bien',J.ok);datos();if(J.ok<J.hay.length)return faltan();
     J.f='fin';const mi=J,lim=!J.mal;if(lim)J.pts+=20*J.n;g.niv=Math.max(g.niv,J.n+1);record();datos();
-    $('dice').textContent=lim?'¡Perfecto, sin errores!':'¡Los encontraste todos!';setTimeout(()=>suena('gana'),200);
+    $('dice').textContent=lim?'¡Perfecto, sin errores!':'¡Los encontraste todos!';setTimeout(()=>suena(lim?'perfecto':'gana'),200);
     setTimeout(()=>{if(J===mi)sigue(mi)},1500);
   }else{
     b.className='no';J.mal++;J.vidas--;suena('mal');datos();
