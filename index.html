@@ -36,7 +36,8 @@ text{font-weight:800;text-anchor:middle;dominant-baseline:central;fill:#14275e}
 <script>
 {
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return{}}};
-const num=lee('busca60'),sud=lee('sudoku'),car=lee('carcel');
+const num=lee('busca60'),sud=lee('sudoku'),car=lee('carcel'),cel=lee('celda');
+const celda=Object.values(cel.e||{}).reduce((a,b)=>a+b,0);
 const bote=Object.values(car.e||{}).reduce((a,b)=>a+b,0);
 const est=Object.values(num.e||{}).reduce((a,b)=>a+b,0),gan=Object.values(sud.n||{}).reduce((a,b)=>a+b,0);
 const S='stroke="#2350b8" stroke-width="2.5"';
@@ -51,7 +52,10 @@ const JUEGOS=[
   s:[...mini].map((c,i)=>{const x=5+i%3*34.5,y=5+(i/3|0)*34.5;return `<rect x="${x}" y="${y}" width="33" height="33" fill="${i===4?'#ff5fa2':'#fff'}"/><text x="${x+16.5}" y="${y+17.5}" font-size="22">${c==='.'?'':c}</text>`}).join('')},
  {t:'¡Al bote!',d:'Policías y ladrones: haz que todos corran a la cárcel.',u:'carcel.html',
   e:bote?`${bote} de 90 estrellas`:'30 niveles',
-  s:`<rect width="112" height="112" fill="#39425f"/><circle cx="56" cy="50" r="25" fill="#f1c7a5"/><path d="M30 46a26 26 0 0 1 52 0z" fill="#222b45"/><rect x="31" y="46" width="50" height="15" rx="7" fill="#222b45"/><circle cx="46" cy="53.5" r="5" fill="#fff"/><circle cx="66" cy="53.5" r="5" fill="#fff"/><rect x="26" y="78" width="60" height="40" rx="14" fill="#fff"/><path d="M26 90h60M26 104h60" stroke="#222b45" stroke-width="7"/><path d="M12 0v112M34 0v112M56 0v112M78 0v112M100 0v112" stroke="#cfe0ff" stroke-width="5"/>`}
+  s:`<rect width="112" height="112" fill="#39425f"/><circle cx="56" cy="50" r="25" fill="#f1c7a5"/><path d="M30 46a26 26 0 0 1 52 0z" fill="#222b45"/><rect x="31" y="46" width="50" height="15" rx="7" fill="#222b45"/><circle cx="46" cy="53.5" r="5" fill="#fff"/><circle cx="66" cy="53.5" r="5" fill="#fff"/><rect x="26" y="78" width="60" height="40" rx="14" fill="#fff"/><path d="M26 90h60M26 104h60" stroke="#222b45" stroke-width="7"/><path d="M12 0v112M34 0v112M56 0v112M78 0v112M100 0v112" stroke="#cfe0ff" stroke-width="5"/>`},
+ {t:'A la celda',d:'Empuja a cada preso paso a paso, sin que se atore.',u:'celda.html',
+  e:celda?`${celda} de 90 estrellas`:'30 niveles',
+  s:`<rect width="112" height="112" fill="#eef2fb"/><path d="M0 0h112v24H0zM0 24h24v88H0z" fill="#d2583a"/><path d="M0 12h112M24 0v12M56 0v12M88 0v12M40 12v12M72 12v12M0 24h24M0 46h24M0 68h24M0 90h24M12 24v22M12 68v22" stroke="#8e2f1c" stroke-width="3"/><rect x="78" y="54" width="34" height="42" fill="#59648a" stroke="#ff5fa2" stroke-width="4"/><circle cx="42" cy="62" r="10" fill="#f1c7a5"/><path d="M31 60a11 11 0 0 1 22 0z" fill="#14275e"/><rect x="31" y="72" width="22" height="22" rx="6" fill="#2f6bff"/><path d="M50 79h9" stroke="#2f6bff" stroke-width="6" stroke-linecap="round"/><circle cx="68" cy="62" r="9" fill="#f1c7a5"/><rect x="59" y="58" width="18" height="6" rx="3" fill="#222b45"/><rect x="59" y="71" width="18" height="23" rx="6" fill="#fff" stroke="#222b45" stroke-width="2"/><path d="M59 78h18M59 86h18" stroke="#222b45" stroke-width="3"/>`}
 ];
 document.getElementById('lista').innerHTML=JUEGOS.map(j=>`<a href="${j.u}"><svg viewBox="0 0 112 112" aria-hidden="true">${j.s}</svg><div><h2>${j.t}</h2><span>${j.d}</span><b>${j.e}</b></div></a>`).join('');
 try{if(navigator.serviceWorker&&/^https?:$/.test(location.protocol)){
