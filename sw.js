@@ -1,7 +1,7 @@
 // Guarda los juegos para que abran sin internet.
 // Si cambias o agregas un archivo, anótalo en ARCHIVOS y sube el número de versión.
-const V = 'busca60-v6';
-const ARCHIVOS = ['./', 'index.html', 'numeros.html', 'sudoku.html', 'carcel.html', 'celda.html', 'icono.png'];
+const V = 'busca60-v7';
+const ARCHIVOS = ['./', 'index.html', 'numeros.html', 'sudoku.html', 'carcel.html', 'celda.html', 'ovejita.html', 'lluvia.html', 'recuerda.html', 'comun.js', 'comun.css', 'icono.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(ARCHIVOS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });

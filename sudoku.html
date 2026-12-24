@@ -32,7 +32,8 @@ h1{font-size:clamp(34px,9vw,52px);line-height:1.05;margin:8px 0}
 #difs i{font-style:normal;font-size:14px;color:#b3125f;align-self:end}
 #juego{display:flex;flex-direction:column;gap:10px;max-width:620px;margin:auto}
 #top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
-#top button{justify-self:start;padding:8px 16px}
+.izq{display:flex;gap:6px;justify-self:start}.izq button{padding:8px 10px}.ic{width:46px;display:grid;place-items:center}.ic svg{width:24px;height:24px;display:block}
+
 #nom{font-size:20px;font-weight:800;text-align:center;line-height:1.1}
 #nom small{display:block;font-size:14px;font-weight:500}
 #reloj{font-size:22px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
@@ -79,7 +80,7 @@ h1{font-size:clamp(34px,9vw,52px);line-height:1.05;margin:8px 0}
 </div></main>
 
 <main id="juego" class="v" hidden>
-  <div id="top"><button id="pausa">Pausa</button><div id="nom"></div><div id="reloj"></div></div>
+  <div id="top"><div class="izq"><button id="todos" class="ic" aria-label="Todos los juegos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L12 4l9 7.500M6 10v10h4.500v-6h3v6H18V10" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="pausa" class="ic" aria-label="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/></svg></button></div><div id="nom"></div><div id="reloj"></div></div>
   <div id="caja"><div id="tab" role="group" aria-label="Tablero de sudoku"></div></div>
   <div id="her"><button id="des">Deshacer</button><button id="bor">Borrar</button><button id="notas" aria-pressed="false">Notas</button><button id="pista">Pista</button></div>
   <div id="pad"></div>
@@ -112,8 +113,10 @@ const cu=(i,d)=>{const f=i/d.n|0,c=i%d.n;return (f/d.h|0)*d.h+(c/d.w|0)};
 
 // Sonidos
 let ac=null;
-function despierta(){if(!son)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){ac=null}}
-for(const x of['pointerdown','pointerup','click'])document.addEventListener(x,despierta,true);
+function despierta(){if(!son)return;try{if(navigator.audioSession)navigator.audioSession.type='playback';ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){ac=null}}
+for(const x of['pointerdown','pointerup','click','touchend'])document.addEventListener(x,despierta,true);
+// Al volver de otra app, iPhone a veces deja mudo el audio: se crea de nuevo en el siguiente toque
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac){try{ac.close()}catch(e){}ac=null}});
 function nota(f,en,dur,vol,tipo,f2){
   const t=ac.currentTime+en,o=ac.createOscillator(),v=ac.createGain();
   o.type=tipo||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
@@ -236,6 +239,7 @@ function pista(){
 function aviso(t,x,bs){
   $('at').textContent=t;$('ap').textContent=x;$('bot').innerHTML='';
   bs.forEach(([y,f],k)=>{const b=document.createElement('button');b.textContent=y;if(!k)b.className='p';b.onclick=f;$('bot').append(b)});
+  const c=document.createElement('button');c.textContent='Todos los juegos';c.onclick=()=>location.href='./';$('bot').append(c);
   $('aviso').hidden=false;$('bot').firstChild.focus();
 }
 function gana(){
@@ -252,7 +256,7 @@ function pausa(){
 setInterval(()=>{const a=performance.now(),d=(a-ult)/1000;ult=a;if(!corre)return;const s=p.seg|0;p.seg+=d;if((p.seg|0)!==s){$('reloj').textContent=mmss(p.seg);if((p.seg|0)%5===0)guarda()}},250);
 $('tab').onclick=e=>{const b=e.target.closest('[data-c]');if(b&&corre){sel=+b.dataset.c;pinta()}};
 $('pad').onclick=e=>{const b=e.target.closest('[data-v]');if(b)numero(+b.dataset.v)};
-$('des').onclick=deshace;$('bor').onclick=borra;$('pista').onclick=pista;$('pausa').onclick=pausa;
+$('des').onclick=deshace;$('bor').onclick=borra;$('pista').onclick=pista;$('pausa').onclick=pausa;$('todos').onclick=()=>{guarda();location.href='./'};
 $('notas').onclick=()=>{if(corre){notas=!notas;pinta()}};
 $('sigue').onclick=abre;$('son').onclick=()=>{cambiaSon();menu()};
 $('difs').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;
