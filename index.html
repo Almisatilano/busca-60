@@ -24,6 +24,9 @@ a svg{width:112px;height:112px;display:block;border-radius:10px;background:#2350
 h2{font-size:24px;line-height:1.1;margin:0 0 4px}
 a span{display:block;font-size:15px;line-height:1.35}
 a b{display:block;font-size:14px;color:#b3125f;margin-top:6px}
+[hidden]{display:none!important}
+#son{font:inherit;font-weight:700;width:100%;min-height:48px;margin-top:16px;border:0;border-radius:14px;background:#14275e;color:#fff;cursor:pointer}
+#son:focus-visible{outline:3px solid #fff}
 text{font-weight:800;text-anchor:middle;dominant-baseline:central;fill:#14275e}
 </style>
 </head>
@@ -32,7 +35,9 @@ text{font-weight:800;text-anchor:middle;dominant-baseline:central;fill:#14275e}
   <h1>Juegos de lógica</h1>
   <p>¿Qué quieres jugar hoy?</p>
   <div id="lista"></div>
+  <button id="son"></button>
 </main>
+<script src="comun.js"></script>
 <script>
 {
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return{}}};
@@ -67,6 +72,10 @@ const JUEGOS=[
   s:`<rect width="112" height="112" fill="#fff"/><path d="M0 0h30v112H0zM82 0h30v112H82z" fill="#c91f63"/><path d="M8 0v112M22 0v112M90 0v112M104 0v112" stroke="#ff5fa2" stroke-width="5"/><path d="M0 0h112v14q-14 9-28 0-14 9-28 0-14 9-28 0-14 9-28 0z" fill="#a3144c"/><text x="56" y="66" font-size="58">?</text>`}
 ];
 document.getElementById('lista').innerHTML=JUEGOS.map(j=>`<a href="${j.u}"><svg viewBox="0 0 112 112" aria-hidden="true">${j.s}</svg><div><h2>${j.t}</h2><span>${j.d}</span><b>${j.e}</b></div></a>`).join('');
+// Al elegir juego suena una entrada corta y luego abre
+SON.entra=()=>[523,784,1047].forEach((f,k)=>nota(f,k*.07,.16,.15,'triangle'));
+document.getElementById('lista').addEventListener('click',e=>{const a=e.target.closest('a');if(!a||!son||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();suena('entra');setTimeout(()=>location.href=a.href,230)});
+const bs=document.getElementById('son');bs.textContent=txSon();bs.onclick=()=>{cambiaSon();bs.textContent=txSon()};
 try{if(navigator.serviceWorker&&/^https?:$/.test(location.protocol)){
   // Si llega una versión nueva mientras está abierto este menú, lo refresca
   if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});

@@ -18,12 +18,16 @@ function nota(f,en,dur,vol,tipo,f2){
   o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+dur+.02);
 }
 const SON={
+  inicio:()=>[392,523,659].forEach((f,k)=>nota(f,.06+k*.09,.18,.13,'triangle')),
+  record:()=>[784,784,784,1047,988,1047,1568].forEach((f,k)=>nota(f,.5+k*.12,k===6?.6:.13,.13,'triangle')),
   boton:()=>nota(520,0,.07,.1,'sine',680),
   mal:()=>{nota(190,0,.16,.16,'square',120);nota(140,.13,.2,.16,'square',80)},
   pierde:()=>[392,349,311,233].forEach((f,k)=>nota(f,k*.22,k===3?.8:.24,.2,'triangle',k===3?150:0)),
   gana:()=>[523,659,784,1047,784,1047,1319].forEach((f,k)=>{nota(f,k*.11,k===6?.7:.2,.2,'triangle');nota(f/2,k*.11,k===6?.7:.2,.09)})
 };
 function suena(x,a){if(son&&ac)try{SON[x](a)}catch(e){}}
+// Clic de los botones de menús y avisos
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.closest('#menu,#top')&&b.id!=='son')suena('boton')},true);
 function cambiaSon(){son=!son;const o=lee('busca60',{});o.son=son;graba('busca60',o);if(son){despierta();suena('boton')}}
 const txSon=()=>son?'Sonido: activado':'Sonido: apagado';
 
