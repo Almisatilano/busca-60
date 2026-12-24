@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>A la celda</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2350b8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="icon" href="icono.png">
+<style>
+:root{color-scheme:light;--azul:#2350b8;--noche:#14275e;--rosa:#ff5fa2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--azul);color:#fff;font:16px/1.45 "Avenir Next","Trebuchet MS",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:46px;padding:8px 14px;cursor:pointer;background:var(--noche);color:#fff;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.p{background:var(--rosa);color:#2a0716}
+.v{height:100%;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#menu{overflow-y:auto}
+#menu>div{max-width:720px;margin:auto}
+#casa{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:700}
+h1{font-size:clamp(34px,9vw,52px);line-height:1.05;margin:8px 0}
+#menu p{margin:0 0 16px;max-width:48ch}
+#ops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+#niveles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;padding-bottom:20px}
+#niveles button{background:#fff;color:var(--noche);padding:10px 6px;display:grid;gap:2px;justify-items:center;min-height:96px;align-content:center}
+#niveles b{font-size:28px;line-height:1}
+#niveles span{font-size:14px;font-weight:500}
+#niveles i{font-style:normal;color:#d42a73;letter-spacing:1px;font-size:15px}
+#niveles button:disabled{background:#3f69c9;color:#fff;cursor:default}
+#niveles button:disabled i{color:#fff;font-size:13px;letter-spacing:0}
+#juego{display:flex;flex-direction:column;gap:10px;max-width:760px;margin:auto}
+#top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+#top button{justify-self:start}
+#nom{font-size:21px;font-weight:800;text-align:center;line-height:1.1}
+#pasos{text-align:right;font-size:21px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+#top small{display:block;font-size:14px;font-weight:500}
+#caja{flex:1;min-height:0;position:relative}
+#tab{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+#tab .m{transition:transform var(--t,.11s) linear}
+#tab .susto{animation:br .16s 2}
+@keyframes br{50%{transform:translateY(-5px)}}
+#dice{min-height:24px;text-align:center;font-weight:600}
+#fle{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#fle button{background:#fff;color:var(--noche);min-height:54px;display:grid;place-items:center}
+#fle svg{width:26px;height:26px}
+#her{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#aviso{position:fixed;inset:0;background:#14275ef5;display:grid;place-items:center;padding:20px;text-align:center;overflow:auto}
+#aviso>div{max-width:400px;width:100%}
+#aviso h2{font-size:34px;line-height:1.05;margin:0 0 10px}
+#aviso p{margin:0 0 18px;font-size:17px;white-space:pre-line}
+#est{font-size:50px;color:var(--rosa);line-height:1.1}
+#bot{display:grid;gap:10px}
+#bot button:not(.p){background:#fff;color:var(--noche)}
+@media(prefers-reduced-motion:reduce){#tab .susto{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="lad" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#8e2f1c"/><rect x="1" y="1" width="18" height="8" rx="1" fill="#d2583a"/><rect x="21" y="1" width="18" height="8" rx="1" fill="#c44c30"/><rect x="-9" y="11" width="18" height="8" rx="1" fill="#c9502f"/><rect x="11" y="11" width="18" height="8" rx="1" fill="#dc6545"/><rect x="31" y="11" width="18" height="8" rx="1" fill="#c9502f"/></pattern>
+  <symbol id="ladron" viewBox="0 0 40 40"><ellipse cx="20" cy="36" rx="9" ry="2.5" fill="#14275e" opacity=".22"/><path d="M15 29v6M25 29v6" stroke="#222b45" stroke-width="4" stroke-linecap="round"/><path d="M11 23l-3 5M29 23l3 5" stroke="#f1c7a5" stroke-width="3.5" stroke-linecap="round"/><rect x="11.500" y="18" width="17" height="13" rx="5" fill="#fff" stroke="#222b45" stroke-width="1.500"/><path d="M12 22h16M12 26.500h16" stroke="#222b45" stroke-width="2.400"/><circle cx="20" cy="12.500" r="7.500" fill="#f1c7a5"/><path d="M12.300 11a7.800 7.800 0 0 1 15.400 0z" fill="#222b45"/><rect x="12.600" y="11" width="14.800" height="4.600" rx="2.300" fill="#222b45"/><circle cx="17" cy="13.300" r="1.500" fill="#fff"/><circle cx="23" cy="13.300" r="1.500" fill="#fff"/></symbol>
+  <symbol id="poli" viewBox="0 0 40 40"><ellipse cx="20" cy="36.500" rx="10" ry="2.500" fill="#14275e" opacity=".25"/><path d="M15.500 29v6M24.500 29v6" stroke="#14275e" stroke-width="4.500" stroke-linecap="round"/><path d="M10.500 22l-3.500 6" stroke="#2f6bff" stroke-width="4" stroke-linecap="round"/><path d="M29.500 22l4-4" stroke="#2f6bff" stroke-width="4" stroke-linecap="round"/><path d="M33.500 20V9" stroke="#5a3420" stroke-width="3" stroke-linecap="round"/><rect x="10.500" y="17.500" width="19" height="14" rx="5" fill="#2f6bff"/><rect x="10.500" y="26" width="19" height="3" fill="#14275e"/><path d="M24.500 19.500l1 2 2.200.2-1.600 1.500.4 2.100-2-1-2 1 .4-2.100-1.600-1.500 2.200-.2z" fill="#fff"/><circle cx="20" cy="12.500" r="7.300" fill="#f1c7a5"/><circle cx="17.300" cy="13.500" r="1.200" fill="#222b45"/><circle cx="22.700" cy="13.500" r="1.200" fill="#222b45"/><path d="M16.500 16.800h7" stroke="#6b3d22" stroke-width="2" stroke-linecap="round"/><path d="M11 6.500q9-7 18 0l-1.500 4h-15z" fill="#14275e"/><path d="M11.500 10.200h17" stroke="#0b1636" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="6.800" r="1.700" fill="#fff"/></symbol>
+</defs></svg>
+
+<main id="menu" class="v"><div>
+  <a id="casa" href="./">← Todos los juegos</a>
+  <h1>A la celda</h1>
+  <p>Eres el policía. Empuja a los presos paso a paso, entre los ladrillos, hasta meterlos a todos en la celda.</p>
+  <div id="ops"><button id="como">Cómo se juega</button><button id="son"></button></div>
+  <div id="niveles"></div>
+</div></main>
+
+<main id="juego" class="v" hidden>
+  <div id="top"><button id="salir">Niveles</button><div id="nom"></div><div id="pasos"></div></div>
+  <div id="caja"><svg id="tab" role="application" aria-label="Tablero. Mueve al policía con las flechas del teclado, deslizando o tocando una casilla."></svg></div>
+  <div id="dice" aria-live="polite"></div>
+  <div id="fle"><button data-d="3" aria-label="Izquierda"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(-90 12 12)" d="M12 20V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button data-d="0" aria-label="Arriba"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(0 12 12)" d="M12 20V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button data-d="2" aria-label="Abajo"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(180 12 12)" d="M12 20V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button data-d="1" aria-label="Derecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(90 12 12)" d="M12 20V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  <div id="her"><button id="des">Deshacer</button><button id="pista">Pista</button><button id="otra">Reiniciar</button></div>
+</main>
+
+<div id="aviso" role="dialog" aria-modal="true" hidden><div><div id="est"></div><h2 id="at"></h2><p id="ap"></p><div id="bot"></div></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+// Tablero: # ladrillo, C celda, L preso, P policía, + preso que ya está en la celda. Fuera del tablero todo es ladrillo.
+function tablero(txt){
+  const f=txt.split('/'),W=f[0].length,H=f.length,s=[...f.join('')],N=W*H;
+  const T={W,H,N,muro:s.map(c=>c==='#'),meta:s.map(c=>c==='C'||c==='+'),p:s.indexOf('P'),l:s.map((c,i)=>c==='L'||c==='+'?i:-1).filter(i=>i>=0)};
+  // Vecinas ya calculadas: 0 arriba, 1 derecha, 2 abajo, 3 izquierda; -1 si hay ladrillo o borde
+  T.v=[0,1,2,3].map(d=>s.map((_,c)=>{const x=c%W,n=d===0?c-W:d===1?(x<W-1?c+1:-1):d===2?c+W:(x>0?c-1:-1);return n>=0&&n<N&&!T.muro[n]?n:-1}));
+  // Empujones que faltan desde cada casilla a la celda más cercana; -1 si de ahí un preso ya no sale
+  T.lejos=Array(N).fill(-1);const q=[];T.meta.forEach((m,i)=>{if(m){T.lejos[i]=0;q.push(i)}});
+  for(const c of q)for(let d=0;d<4;d++){const a=T.v[d][c],b=a<0?-1:T.v[d][a];if(b>=0&&T.lejos[a]<0){T.lejos[a]=T.lejos[c]+1;q.push(a)}}
+  return T;
+}
+// A dónde puede caminar el policía sin empujar: distancia a cada casilla (-1 si no llega)
+function camina(T,p,l){
+  const d=new Int16Array(T.N).fill(-1),q=[p];d[p]=0;const oc=new Uint8Array(T.N);for(const c of l)oc[c]=1;
+  for(let i=0;i<q.length;i++)for(let k=0;k<4;k++){const c=T.v[k][q[i]];if(c>=0&&d[c]<0&&!oc[c]){d[c]=d[q[i]]+1;q.push(c)}}
+  return d;
+}
+function ruta(T,d,c){const r=[];while(d[c]>0){r.unshift(c);c=[0,1,2,3].map(k=>T.v[k][c]).find(x=>x>=0&&d[x]===d[c]-1)}return r}
+// Busca una solución desde donde vayas. Devuelve lista de {de, d}, null si ya no se puede, undefined si se rindió
+function resuelve(T,p,l,tope){
+  const cl=(d,l)=>{let r=0;while(d[r]<0)r++;let k=r;for(const c of l)k=k*64+c;return k};
+  const h=l=>l.reduce((a,c)=>a+T.lejos[c],0);
+  if(l.some(c=>T.lejos[c]<0))return null;
+  const cub=[],vis=new Set();let hechos=0;l=l.slice().sort((a,b)=>a-b);
+  const mete=n=>{const x=n.g+4*h(n.l);(cub[x]=cub[x]||[]).push(n);return x};
+  for(let i=mete({p,l,g:0,ant:null,m:null});i<cub.length;){
+    if(!cub[i]||!cub[i].length){i++;continue}
+    const n=cub[i].pop(),d=camina(T,n.p,n.l),k=cl(d,n.l);
+    if(vis.has(k))continue;vis.add(k);
+    if(n.l.every(c=>T.meta[c])){const s=[];for(let x=n;x.m;x=x.ant)s.unshift(x.m);return s}
+    if(++hechos>tope)return undefined;
+    for(let q=0;q<n.l.length;q++)for(let e=0;e<4;e++){
+      const c=n.l[q],b=T.v[e][c],a=T.v[(e+2)%4][c];
+      if(a<0||b<0||d[a]<0||T.lejos[b]<0||n.l.includes(b))continue;
+      const l2=n.l.slice();l2[q]=b;l2.sort((x,y)=>x-y);
+      i=Math.min(i,mete({p:c,l:l2,g:n.g+1,ant:n,m:{de:c,d:e}}));
+    }
+  }
+  return null;
+}
+// Cada nivel: tablero y la menor cantidad de empujones posible. Todos tienen solución comprobada.
+const NIV=[
+ ["....#/.P..#/C.###/.L.../..#..", 4],
+ ["....#/....#/C..##/#.L../#.P##", 5],
+ [".C..../#C.L##/#...LP/.....#/...#.#/.###..", 9],
+ ["..CCP./...###/....##/..L.##/##L.##/##..##", 10],
+ [".##.../.#..../...LL./PC..##/.C.###/.#....", 12],
+ ["...CC./...##./.#..##/.#L###/....L./...#P.", 14],
+ ["#...P#/.##LL./..#.L./#...../##C.../##C.../##C...", 16],
+ ["C####./C...../C.LL../...#../.###.#/####L#/###.P.", 17],
+ ["..CCC#/...###/...LP#/..####/.LL.#./....../######", 19],
+ [".P#.../LL#.../CL..../C.##../C#...#/..#.##/#.#..#", 21],
+ ["..###./.##.../..L.../C..LL./C...##/C#####/....P.", 25],
+ ["...#..#/....C##/....C.#/...PC.#/.L.L.../.L###../..####.", 22],
+ [".##.##./..CCC../...##../.....L./.#...#./###LL#./###.P#.", 23],
+ ["P....#./#LL.CCC/...####/.L...../#.....#/##...../##.##.#", 25],
+ ["####.../...#.../...LP#./.L#..../..#C.../.L#C..#/#..C..#", 27],
+ ["P.CCC.#/.LL...#/.#.###./.#...../.#...L./.#...../##.###.", 31],
+ ["##...../...###./..#..../..#.L../#....##/###.LL./#..L.CC/P...#CC", 29],
+ ["##..###/.#...L./...L#P./.L.L.##/.....#./CC.#.../CC##.#./.###...", 29],
+ ["..#.###/..#.###/....###/...####/..LL.L./....L../.###CC./.##PCC#", 31],
+ ["......./..L..../#L..###/#..L.#./##L.CC./#...CC#/##...../####P.#", 32],
+ ["...#.../..L..../.##.L../...##../..P####/...####/CCL..##/CCL...#", 34],
+ ["#.....#/###...#/CC#L.##/CCL..##/.P#L.##/..#.L##/#.#..##/.....##", 36],
+ ["#CC####/.CC#.##/...#.../..L..../..#.L##/#.##.../.L.#.L./..P#...", 41],
+ [".#####.P/.##CCCL./...CC.##/....#..#/.#..#.L#/#...#.L./.....LL./.#......", 33],
+ ["#.....##/.LLL..LP/.L.#.##./...#...#/#..##.../.......#/.CCC..../#CC###..", 36],
+ ["#CCC...#/#CC...L./##...L../##.P.LL./....#.../....#.L./####..../#######.", 37],
+ ["......../.L##..../.LP...../##.####./.LLL..CC/......CC/####..C#/####....", 37],
+ ["##....../.#....../.##CCC../.#.CC###/.LLL...#/...#...#/#..##LLP/#..#....", 40],
+ ["####..../####LL../###..LL./##PL..../..###.../..CCC.../..CC##../###.##..", 43],
+ ["##.....#/####.CCC/...#.CC#/...#L.##/....L.##/###LL.../.L....../P#.###..", 49]
+];
+const K='celda';let g={e:{},m:{},vio:false};
+try{g=Object.assign(g,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(g))}catch(e){}};
+let son=true;try{son=JSON.parse(localStorage.getItem('busca60')||'{}').son!==false}catch(e){}
+function cambiaSon(){son=!son;try{const o=JSON.parse(localStorage.getItem('busca60')||'{}');o.son=son;localStorage.setItem('busca60',JSON.stringify(o))}catch(e){}if(son){despierta();suena('pista')}}
+
+// Sonidos
+let ac=null;
+function despierta(){if(!son)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){ac=null}}
+for(const x of['pointerdown','pointerup','click','keydown'])document.addEventListener(x,despierta,true);
+function nota(f,en,dur,vol,tipo,f2){
+  const t=ac.currentTime+en,o=ac.createOscillator(),v=ac.createGain();
+  o.type=tipo||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+dur+.02);
+}
+const SON={
+  paso:()=>nota(210,0,.05,.09,'triangle',150),
+  empuja:()=>{nota(160,0,.1,.16,'sawtooth',110);nota(320,.02,.07,.07,'triangle',240)},
+  atora:()=>{nota(300,0,.18,.14,'triangle',200);nota(200,.17,.3,.14,'triangle',120)},
+  topa:()=>nota(130,0,.09,.14,'square',90),
+  reja:()=>{nota(1400,0,.09,.09,'square',900);nota(330,.07,.3,.16,'triangle',300);nota(495,.16,.3,.14,'triangle')},
+  borra:()=>nota(480,0,.12,.12,'sine',240),
+  pista:()=>[880,1175,1568].forEach((f,k)=>nota(f,k*.09,.25,.12)),
+  gana:()=>[523,659,784,1047,784,1047,1319].forEach((f,k)=>{nota(f,k*.11,k===6?.7:.2,.2,'triangle');nota(f/2,k*.11,k===6?.7:.2,.09)})
+};
+function suena(x){if(son&&ac)try{SON[x]()}catch(e){}}
+
+const T0=NIV.map(n=>tablero(n[0])),espera=ms=>new Promise(r=>setTimeout(r,ms));
+let T=null,j=null,turno=0;
+function menu(){
+  turno++;j=null;$('juego').hidden=$('aviso').hidden=true;$('menu').hidden=false;
+  $('son').textContent=son?'Sonido: activado':'Sonido: apagado';
+  // Siempre hay tres niveles sin resolver abiertos, por si uno se atora
+  let ab=3;
+  $('niveles').innerHTML=NIV.map((n,i)=>{const e=g.e[i]||0,ok=e||ab-->0,l=T0[i].l.length;
+    return `<button data-i="${i}" ${ok?'':'disabled'}><b>${i+1}</b><span>${l} ${l===1?'preso':'presos'}</span><i>${ok?'★'.repeat(e)+'☆'.repeat(3-e):'Cerrado'}</i></button>`}).join('');
+}
+const C=40,px=c=>`translate(${c%T.W*C}px,${(c/T.W|0)*C}px)`,xy=c=>[c%T.W*C,(c/T.W|0)*C],dentro=()=>j.l.filter(c=>T.meta[c]).length;
+function empieza(i){
+  turno++;T=T0[i];j={i,p:T.p,l:T.l.slice(),emp:0,pis:0,his:[],oc:false};
+  $('menu').hidden=$('aviso').hidden=true;$('juego').hidden=false;
+  const w=T.W*C,h=T.H*C;
+  $('tab').setAttribute('viewBox',`-12 -12 ${w+24} ${h+24}`);
+  // Borde de la celda: rayado rosa por fuera de sus casillas
+  const borde=T.meta.map((m,c)=>{if(!m)return'';const [x,y]=xy(c),f=(n,k)=>k||!T.meta[n];
+    return (f(c-T.W,y===0)?`M${x} ${y}h${C}`:'')+(f(c+1,x===w-C)?`M${x+C} ${y}v${C}`:'')+(f(c+T.W,y===h-C)?`M${x} ${y+C}h${C}`:'')+(f(c-1,x===0)?`M${x} ${y}v${C}`:'')}).join('');
+  $('tab').innerHTML=`<rect x="-12" y="-12" width="${w+24}" height="${h+24}" rx="8" fill="url(#lad)"/><rect width="${w}" height="${h}" fill="#eef2fb"/>
+   ${T.muro.map((_,c)=>{const [x,y]=xy(c);return T.meta[c]?`<rect x="${x}" y="${y}" width="${C}" height="${C}" fill="#59648a"/><path d="M${x+14} ${y+20}h12M${x+20} ${y+14}v12" stroke="#aeb7d0" stroke-width="3" stroke-linecap="round"/>`:(c%T.W+(c/T.W|0))%2?`<rect x="${x}" y="${y}" width="${C}" height="${C}" fill="#dfe6f6"/>`:''}).join('')}
+   ${T.muro.map((m,c)=>m?`<rect x="${xy(c)[0]}" y="${xy(c)[1]}" width="${C}" height="${C}" fill="url(#lad)"/>`:'').join('')}
+   <g id="gente"></g><g id="rejas" pointer-events="none"></g><path d="${borde}" stroke="#ff5fa2" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+  dibuja();di(i===0&&!g.e[0]?'Usa las flechas, desliza el dedo o toca una casilla.':'');datos();
+  if(!g.vio)ayuda();
+}
+function dibuja(){
+  $('gente').innerHTML=j.l.map(c=>`<g class="m" data-l="${c}" style="transform:${px(c)}"><use href="#ladron" width="${C}" height="${C}"/></g>`).join('')+`<g class="m" id="po" style="transform:${px(j.p)}"><use href="#poli" width="${C}" height="${C}"/></g>`;
+  rejas();
+}
+function rejas(){$('rejas').innerHTML=j.l.filter(c=>T.meta[c]).map(c=>{const [x,y]=xy(c);return `<path d="M${x+5} ${y+1}v38M${x+15} ${y+1}v38M${x+25} ${y+1}v38M${x+35} ${y+1}v38M${x+1} ${y+5}h38M${x+1} ${y+35}h38" stroke="#d5dcf0" stroke-width="3"/>`}).join('')}
+function datos(){$('nom').innerHTML=`Nivel ${j.i+1}<small>${dentro()} de ${j.l.length} en la celda</small>`;$('pasos').innerHTML=`${j.emp}<small>Meta: ${NIV[j.i][1]}</small>`;$('pasos').setAttribute('aria-label',`Empujones: ${j.emp}. Meta: ${NIV[j.i][1]}`)}
+let td=0;function di(x,ms){$('dice').textContent=x;clearTimeout(td);if(ms)td=setTimeout(()=>$('dice').textContent='',ms)}
+
+// Un paso hacia d; si hay un preso enfrente, lo empuja una casilla. Devuelve true si se pudo
+async function da(d){
+  const t=turno,c=T.v[d][j.p],k=j.l.indexOf(c);
+  if(c<0){suena('topa');return false}
+  let b=-1;
+  if(k>=0){b=T.v[d][c];if(b<0||j.l.includes(b)){suena('topa');di(b<0?'Ahí hay ladrillo, no se puede empujar.':'Solo puedes empujar a uno a la vez.',1800);return false}}
+  j.his.push({p:j.p,l:j.l.slice(),emp:j.emp});j.p=c;$('po').style.transform=px(c);
+  if(k>=0){
+    const e=$('gente').querySelector(`[data-l="${c}"]`);j.l[k]=b;j.emp++;e.dataset.l=b;e.style.transform=px(b);
+    if(T.meta[c])rejas();suena('empuja');
+  }else suena('paso');
+  datos();await espera(110);if(t!==turno)return false;
+  if(k>=0){
+    rejas();if(T.meta[b])suena('reja');
+    if(j.l.every(x=>T.meta[x])){gana();return false}
+    if(T.lejos[b]<0){suena('atora');di('Ese ya quedó atorado. Usa Deshacer.',3500)}
+  }
+  return true;
+}
+const listo=()=>j&&!j.oc&&!j.fin;
+async function sigue(ds){if(!listo())return;const mi=j;mi.oc=true;for(const d of ds)if(!await da(d))break;mi.oc=false}
+function ir(d){if(listo()){di('');sigue([d])}}
+const dirs=(de,cs)=>cs.map(c=>{const d=[0,1,2,3].find(k=>T.v[k][de]===c);de=c;return d});
+function toca(c){
+  if(!listo()||c===j.p)return;
+  for(let d=0;d<4;d++)if(T.v[d][j.p]===c)return ir(d);
+  const w=camina(T,j.p,j.l);
+  if(w[c]<0){suena('topa');if(!T.muro[c]&&!j.l.includes(c))di('No hay paso hasta ahí.',1800);return}
+  di('');sigue(dirs(j.p,ruta(T,w,c)));
+}
+// Deslizar: cada tramo de dedo es un paso, sin tener que levantarlo
+let ini=null,mov=false;
+$('tab').addEventListener('pointerdown',e=>{ini=[e.clientX,e.clientY];mov=false;try{$('tab').setPointerCapture(e.pointerId)}catch(x){}});
+$('tab').addEventListener('pointermove',e=>{
+  if(!ini)return;const x=e.clientX-ini[0],y=e.clientY-ini[1];
+  if(Math.max(Math.abs(x),Math.abs(y))<30||!listo())return;
+  mov=true;ini=[e.clientX,e.clientY];ir(Math.abs(x)>Math.abs(y)?(x>0?1:3):(y>0?2:0))});
+$('tab').addEventListener('pointercancel',()=>ini=null);
+$('tab').addEventListener('pointerup',e=>{
+  if(!ini||!j)return;const x=e.clientX-ini[0],y=e.clientY-ini[1];ini=null;if(mov)return;
+  if(Math.max(Math.abs(x),Math.abs(y))>16)return ir(Math.abs(x)>Math.abs(y)?(x>0?1:3):(y>0?2:0));
+  const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('tab').getScreenCTM().inverse()),a=Math.floor(q.x/C),b=Math.floor(q.y/C);
+  if(a>=0&&b>=0&&a<T.W&&b<T.H)toca(b*T.W+a);
+});
+// Flechas: un toque, un paso; si la dejas apretada, sigue caminando
+let rep=0;const suelta=()=>{clearInterval(rep);rep=0};
+$('fle').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;suelta();const d=+b.dataset.d;ir(d);let n=0;rep=setInterval(()=>{if(++n>2)ir(d)},120)});
+for(const x of['pointerup','pointercancel','blur'])window.addEventListener(x,suelta);
+$('fle').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)ir(+b.dataset.d)});
+$('fle').addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+  if(!j||!$('aviso').hidden)return;const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+  if(d!==undefined){e.preventDefault();ir(d)}else if(e.key==='z')$('des').click()});
+// Deshacer regresa hasta antes del último empujón
+$('des').onclick=()=>{if(!listo()||!j.his.length)return;let h;do h=j.his.pop();while(j.his.length&&h.emp===j.emp);j.p=h.p;j.l=h.l;j.emp=h.emp;suena('borra');di('');dibuja();datos()};
+$('otra').onclick=()=>{if(j&&!j.fin)empieza(j.i)};
+$('salir').onclick=menu;
+$('pista').onclick=()=>{
+  if(!listo())return;const s=resuelve(T,j.p,j.l,40000);
+  if(s===null){suena('topa');di('Desde aquí ya no se puede. Usa Deshacer.',3500);return}
+  if(!s){di('Está muy enredado para darte pista. Deshaz unos pasos.',3500);return}
+  j.pis++;suena('pista');di('Este es el siguiente empujón.',2400);
+  const m=s[0],a=T.v[(m.d+2)%4][m.de],w=camina(T,j.p,j.l);
+  sigue([...dirs(j.p,ruta(T,w,a)),m.d]);
+};
+function aviso(est,t,x,bs){
+  $('est').textContent=est;$('at').textContent=t;$('ap').textContent=x;$('bot').innerHTML='';
+  bs.forEach(([y,f],k)=>{const b=document.createElement('button');b.textContent=y;if(!k)b.className='p';b.onclick=f;$('bot').append(b)});
+  $('aviso').hidden=false;$('bot').firstChild.focus();
+}
+function ayuda(){
+  g.vio=true;guarda();
+  aviso('','Cómo se juega','Tú mueves al policía. Si caminas hacia un preso, lo empujas una casilla.\n\nSolo puedes empujar, no jalar, y a uno a la vez. Los ladrillos no se mueven.\n\nCuida las esquinas: si un preso queda atorado, usa Deshacer.\n\nLa celda es la zona gris con borde rosa. Cuando todos estén adentro, pasas de nivel.',[['Entendido',()=>$('aviso').hidden=true]]);
+}
+function gana(){
+  j.fin=true;const {i,emp:pasos,pis}=j,m=NIV[i][1],t=turno;
+  const e=pis?1:pasos<=Math.ceil(m*1.15)+1?3:pasos<=Math.ceil(m*1.6)+2?2:1,ant=g.m[i];
+  g.e[i]=Math.max(g.e[i]||0,e);const rec=!pis&&(!ant||pasos<ant);if(rec)g.m[i]=pasos;guarda();
+  setTimeout(()=>{if(t===turno)suena('gana')},350);
+  const bs=[['Repetir nivel',()=>empieza(i)],['Ver niveles',menu]];
+  if(i+1<NIV.length)bs.unshift(['Siguiente nivel',()=>empieza(i+1)]);
+  setTimeout(()=>{if(t===turno)aviso('★'.repeat(e)+'☆'.repeat(3-e),i+1<NIV.length?'¡Todos en la celda!':'¡Terminaste los 30 niveles!',`Empujones: ${pasos}. Meta: ${m}.`+(pis?` Pistas: ${pis}. Sin pistas puedes ganar más estrellas.`:rec&&ant?' ¡Nuevo récord!':''),bs)},1000);
+}
+$('como').onclick=ayuda;
+$('son').onclick=()=>{cambiaSon();menu()};
+$('niveles').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)empieza(+b.dataset.i)};
+menu();
+}
+</script>
+</body>
+</html>
