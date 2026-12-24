@@ -36,7 +36,7 @@ text{font-weight:800;text-anchor:middle;dominant-baseline:central;fill:#14275e}
 <script>
 {
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return{}}};
-const num=lee('busca60'),sud=lee('sudoku'),car=lee('carcel'),cel=lee('celda');
+const num=lee('busca60'),sud=lee('sudoku'),car=lee('carcel'),cel=lee('celda'),ove=lee('ovejita'),llu=lee('lluvia'),que=lee('quehabia');
 const celda=Object.values(cel.e||{}).reduce((a,b)=>a+b,0);
 const bote=Object.values(car.e||{}).reduce((a,b)=>a+b,0);
 const est=Object.values(num.e||{}).reduce((a,b)=>a+b,0),gan=Object.values(sud.n||{}).reduce((a,b)=>a+b,0);
@@ -55,7 +55,16 @@ const JUEGOS=[
   s:`<rect width="112" height="112" fill="#39425f"/><circle cx="56" cy="50" r="25" fill="#f1c7a5"/><path d="M30 46a26 26 0 0 1 52 0z" fill="#222b45"/><rect x="31" y="46" width="50" height="15" rx="7" fill="#222b45"/><circle cx="46" cy="53.5" r="5" fill="#fff"/><circle cx="66" cy="53.5" r="5" fill="#fff"/><rect x="26" y="78" width="60" height="40" rx="14" fill="#fff"/><path d="M26 90h60M26 104h60" stroke="#222b45" stroke-width="7"/><path d="M12 0v112M34 0v112M56 0v112M78 0v112M100 0v112" stroke="#cfe0ff" stroke-width="5"/>`},
  {t:'A la celda',d:'Empuja a cada preso paso a paso, sin que se atore.',u:'celda.html',
   e:celda?`${celda} de 90 estrellas`:'30 niveles',
-  s:`<rect width="112" height="112" fill="#eef2fb"/><path d="M0 0h112v24H0zM0 24h24v88H0z" fill="#d2583a"/><path d="M0 12h112M24 0v12M56 0v12M88 0v12M40 12v12M72 12v12M0 24h24M0 46h24M0 68h24M0 90h24M12 24v22M12 68v22" stroke="#8e2f1c" stroke-width="3"/><rect x="78" y="54" width="34" height="42" fill="#59648a" stroke="#ff5fa2" stroke-width="4"/><circle cx="42" cy="62" r="10" fill="#f1c7a5"/><path d="M31 60a11 11 0 0 1 22 0z" fill="#14275e"/><rect x="31" y="72" width="22" height="22" rx="6" fill="#2f6bff"/><path d="M50 79h9" stroke="#2f6bff" stroke-width="6" stroke-linecap="round"/><circle cx="68" cy="62" r="9" fill="#f1c7a5"/><rect x="59" y="58" width="18" height="6" rx="3" fill="#222b45"/><rect x="59" y="71" width="18" height="23" rx="6" fill="#fff" stroke="#222b45" stroke-width="2"/><path d="M59 78h18M59 86h18" stroke="#222b45" stroke-width="3"/>`}
+  s:`<rect width="112" height="112" fill="#eef2fb"/><path d="M0 0h112v24H0zM0 24h24v88H0z" fill="#d2583a"/><path d="M0 12h112M24 0v12M56 0v12M88 0v12M40 12v12M72 12v12M0 24h24M0 46h24M0 68h24M0 90h24M12 24v22M12 68v22" stroke="#8e2f1c" stroke-width="3"/><rect x="78" y="54" width="34" height="42" fill="#59648a" stroke="#ff5fa2" stroke-width="4"/><circle cx="42" cy="62" r="10" fill="#f1c7a5"/><path d="M31 60a11 11 0 0 1 22 0z" fill="#14275e"/><rect x="31" y="72" width="22" height="22" rx="6" fill="#2f6bff"/><path d="M50 79h9" stroke="#2f6bff" stroke-width="6" stroke-linecap="round"/><circle cx="68" cy="62" r="9" fill="#f1c7a5"/><rect x="59" y="58" width="18" height="6" rx="3" fill="#222b45"/><rect x="59" y="71" width="18" height="23" rx="6" fill="#fff" stroke="#222b45" stroke-width="2"/><path d="M59 78h18M59 86h18" stroke="#222b45" stroke-width="3"/>`},
+ {t:'La ovejita',d:'Come las florecitas del jardín sin que te alcancen los lobos.',u:'ovejita.html',
+  e:ove.rec?`Récord: ${ove.rec} puntos`:'Laberintos nuevos en cada nivel',
+  s:`<rect width="112" height="112" fill="#d8efbf"/><path d="M0 0h112v20H0zM0 92h112v20H0zM0 20h18v30H0z" fill="#2f8f4e"/><circle cx="92" cy="56" r="7" fill="#e0246f"/><circle cx="92" cy="56" r="2.500" fill="#fff"/><g fill="#fff" stroke="#7d8aa8" stroke-width="2"><circle cx="30" cy="66" r="15"/><circle cx="66" cy="66" r="15"/><circle cx="36" cy="46" r="15"/><circle cx="60" cy="46" r="15"/><circle cx="48" cy="74" r="15"/></g><circle cx="48" cy="57" r="22" fill="#fff"/><ellipse cx="48" cy="60" rx="13" ry="16" fill="#4a3b2d"/><circle cx="42.500" cy="56" r="4" fill="#fff"/><circle cx="53.500" cy="56" r="4" fill="#fff"/><circle cx="43.500" cy="57" r="2"/><circle cx="54.500" cy="57" r="2"/>`},
+ {t:'Lluvia de números',d:'Resuelve cada operación antes de que la gota caiga al mar.',u:'lluvia.html',
+  e:llu.rec?`Récord: ${llu.rec} puntos`:'Sumas, restas, por y entre',
+  s:`<rect width="112" height="112" fill="#a9d6ff"/><path d="M0 92q14-9 28 0t28 0 28 0 28 0v20H0z" fill="#1746a8"/><path d="M40 6c8 17 27 27 27 43a27 26 0 0 1-54 0c0-16 19-26 27-43z" fill="#2a63dc" stroke="#fff" stroke-width="3"/><path d="M88 30c4 9 14 14 14 23a14 14 0 0 1-28 0c0-9 10-14 14-23z" fill="#ff5fa2" stroke="#fff" stroke-width="2.500"/><text x="40" y="51" font-size="20" style="fill:#fff">2+3</text>`},
+ {t:'¿Qué había?',d:'Mira las cosas del mar, se cierra el telón y recuerda cuáles eran.',u:'recuerda.html',
+  e:que.rec?`Récord: ${que.rec} puntos`:'De 4 objetos en adelante',
+  s:`<rect width="112" height="112" fill="#fff"/><path d="M0 0h30v112H0zM82 0h30v112H82z" fill="#c91f63"/><path d="M8 0v112M22 0v112M90 0v112M104 0v112" stroke="#ff5fa2" stroke-width="5"/><path d="M0 0h112v14q-14 9-28 0-14 9-28 0-14 9-28 0-14 9-28 0z" fill="#a3144c"/><text x="56" y="66" font-size="58">?</text>`}
 ];
 document.getElementById('lista').innerHTML=JUEGOS.map(j=>`<a href="${j.u}"><svg viewBox="0 0 112 112" aria-hidden="true">${j.s}</svg><div><h2>${j.t}</h2><span>${j.d}</span><b>${j.e}</b></div></a>`).join('');
 try{if(navigator.serviceWorker&&/^https?:$/.test(location.protocol)){

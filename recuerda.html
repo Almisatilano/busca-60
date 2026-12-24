@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>¿Qué había?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2350b8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="icon" href="icono.png">
+<link rel="stylesheet" href="comun.css">
+<style>
+#caja{flex:1;min-height:0;position:relative;border-radius:16px;overflow:hidden;background:#fff;container-type:size}
+#obj{position:absolute;inset:0;display:grid;gap:8px;padding:12px;place-content:center}
+#obj>*{width:var(--l);height:var(--l);border-radius:16px;border:3px solid #cfe0ff;background:#f3f7ff;padding:0;min-height:0;display:grid;place-items:center;overflow:hidden}
+#obj svg{width:84%;height:84%}
+#obj .si{background:#bdf0cb;border-color:#1f8a43}
+#obj .no{background:#ffd0d0;border-color:#c4001d;opacity:.6}
+#obj .era{border-color:#ff5fa2;background:#ffe1ee}
+.tel{position:absolute;top:0;bottom:0;width:50.500%;background:repeating-linear-gradient(90deg,#c91f63 0 14px,#e0397d 14px 30px,#ff5fa2 30px 38px);transition:transform .55s ease-in-out;z-index:2}
+#t1{left:0;transform:translateX(-101%)}#t2{right:0;transform:translateX(101%)}
+#caja.cer .tel{transform:none}
+#dice{text-align:center;font-size:20px;font-weight:700;min-height:58px;display:grid;place-items:center;line-height:1.2}
+#bar{height:10px;border-radius:5px;background:var(--noche);overflow:hidden}
+#bar div{height:100%;background:var(--rosa);width:0}
+</style>
+</head>
+<body>
+<main id="menu" class="v"><div>
+  <a id="casa" href="./">← Todos los juegos</a>
+  <h1>¿Qué había?</h1>
+  <p>Mira bien las cosas del mar y de la playa. Se cierra el telón y, cuando se abre, aparecen mezclados con otros: toca solo las que estaban. Desde el nivel 6 fíjate también en el color.</p>
+  <div class="rec" id="rec"></div>
+  <button class="p" id="b1"></button>
+  <button id="b2">Empezar desde el nivel 1</button>
+  <div class="op"><span>Tiempo para mirar</span><div id="tie"><button data-v="1.600">Más tiempo</button><button data-v="1">Normal</button><button data-v="0.600">Menos tiempo</button></div></div>
+  <button id="son"></button>
+</div></main>
+<main id="juego" class="v" hidden>
+  <div id="top"><div class="izq"><button id="todos" class="ic" aria-label="Todos los juegos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L12 4l9 7.500M6 10v10h4.500v-6h3v6H18V10" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="pausa" class="ic" aria-label="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/></svg></button></div><div id="nom"></div><div id="pts"></div></div>
+  <div id="dice" aria-live="polite"></div>
+  <div id="caja"><div id="obj"></div><div class="tel" id="t1"></div><div class="tel" id="t2"></div></div>
+  <div id="bar"><div></div></div>
+</main>
+<script src="comun.js"></script>
+<script>
+// Dibujos de mar y playa. c: color, d: color más oscuro. Cada uno puede salir en varios colores
+const COL={rojo:['#ef4b4b','#a81f2c'],azul:['#2f7bff','#1746a8'],verde:['#2fb36a','#14703c'],morado:['#9a5be0','#5f2ba1'],rosa:['#ff7db5','#c22b6d'],naranja:['#ff8a3d','#b8500f']};
+const ojo=(x,y,r=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x}" cy="${y}" r="${r*.55}" fill="#111"/>`,agua='<path d="M2 34q4.500-3 9 0t9 0 9 0 9 0" stroke="#5aa9ff" stroke-width="3" fill="none" stroke-linecap="round"/>';
+const DIB={
+ pelota:(c,d)=>`<circle cx="20" cy="20" r="15" fill="#fff" stroke="${d}" stroke-width="1.500"/><path d="M20 20L20 5A15 15 0 0 1 33 12.500zM20 20L33 27.500A15 15 0 0 1 20 35zM20 20L7 27.500A15 15 0 0 1 7 12.500z" fill="${c}"/><circle cx="20" cy="20" r="3" fill="${d}"/>`,
+ cubeta:(c,d)=>`<path d="M9 15a11 11 0 0 1 22 0" fill="none" stroke="#7d8aa8" stroke-width="2.500"/><path d="M7 15h26l-4 20H11z" fill="${c}"/><path d="M9 25h22l-.8 4H9.800z" fill="${d}"/><rect x="5.500" y="12.500" width="29" height="5" rx="2.500" fill="${d}"/>`,
+ botellita:(c,d)=>`<rect x="17" y="3" width="6" height="6" rx="1.500" fill="#a5683a"/><path d="M16 9h8v6q6 3 6 9v8q0 5-5 5H15q-5 0-5-5v-8q0-6 6-9z" fill="${c}" opacity=".85"/><rect x="14" y="21" width="12" height="11" rx="1.500" fill="#fff" stroke="${d}"/><path d="M16.500 25h7M16.500 28.500h5" stroke="${d}" stroke-width="1.500"/>`,
+ velero:(c,d)=>`<path d="M20 4v24" stroke="#6b3d22" stroke-width="2.500"/><path d="M22 5q11 9 12 20H22z" fill="${c}"/><path d="M18 9q-8 8-10 16h10z" fill="#fff" stroke="${c}" stroke-width="1.500"/><path d="M5 27h30q-2 7-8 7H13q-6 0-8-7z" fill="${d}"/>${agua}`,
+ lancha:(c,d)=>`<path d="M14 21l4-8h8l3 8z" fill="#cfe6ff" stroke="${d}" stroke-width="1.500"/><path d="M4 20h33q-3 13-11 13H11q-5 0-7-13z" fill="${c}"/><path d="M6 25h29" stroke="#fff" stroke-width="2.500"/>${agua}`,
+ barco:(c,d)=>`<rect x="13" y="5" width="5" height="9" fill="${d}"/><rect x="22" y="5" width="5" height="9" fill="${d}"/><rect x="9" y="13" width="22" height="9" rx="1.500" fill="#fff" stroke="${d}" stroke-width="1.200"/><circle cx="14" cy="17.500" r="1.800" fill="#5aa9ff"/><circle cx="20" cy="17.500" r="1.800" fill="#5aa9ff"/><circle cx="26" cy="17.500" r="1.800" fill="#5aa9ff"/><path d="M3 21h34l-5 13H8z" fill="${c}"/>${agua}`,
+ submarino:(c,d)=>`<path d="M20 13V5h6" stroke="${d}" stroke-width="2.500" fill="none"/><rect x="14" y="11" width="12" height="8" rx="2" fill="${d}"/><ellipse cx="21" cy="24" rx="15" ry="9" fill="${c}"/><path d="M7 24l-5-6v12z" fill="${d}"/><circle cx="15" cy="24" r="3" fill="#cfe6ff" stroke="${d}"/><circle cx="23" cy="24" r="3" fill="#cfe6ff" stroke="${d}"/><circle cx="31" cy="24" r="2.500" fill="#cfe6ff" stroke="${d}"/>`,
+ canoa:(c,d)=>`<path d="M9 5l18 22" stroke="#a5683a" stroke-width="2.500"/><ellipse cx="8.500" cy="5.500" rx="2.500" ry="4.500" fill="#a5683a" transform="rotate(-40 8.500 5.500)"/><path d="M2 18q5 6 18 6t18-6q0 14-12 14H14Q2 32 2 18z" fill="${c}"/><path d="M6 25q14 5 28 0" stroke="${d}" stroke-width="2.500" fill="none"/>${agua}`,
+ pez:(c,d)=>`<path d="M27 20l10-8v16z" fill="${d}"/><ellipse cx="17" cy="20" rx="14" ry="9.500" fill="${c}"/><path d="M17 11q5-6 9-3l-2 6zM17 11q-5 9 0 18" fill="none" stroke="${d}" stroke-width="2"/><path d="M23 13q-4 7 0 14" fill="none" stroke="${d}" stroke-width="2"/>${ojo(9,18,2.500)}`,
+ pulpo:(c,d)=>`<path d="M9 24q-6 4-5 9M14 27q-3 4-2 9M20 28v8M26 27q3 4 2 9M31 24q6 4 5 9" stroke="${d}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M7 18a13 13 0 0 1 26 0q0 11-13 11T7 18z" fill="${c}"/>${ojo(15,18,3)}${ojo(25,18,3)}<path d="M17 24q3 2 6 0" stroke="${d}" stroke-width="1.800" fill="none"/>`,
+ cangrejo:(c,d)=>`<path d="M9 21Q3 18 5 11M31 21q6-3 4-10M10 28l-6 4M13 31l-4 5M30 28l6 4M27 31l4 5" stroke="${d}" stroke-width="2.800" fill="none" stroke-linecap="round"/><path d="M1 11a5 5 0 0 1 8-5l-3.500 4 4 2a5 5 0 0 1-8.500-1zM39 11a5 5 0 0 0-8-5l3.500 4-4 2a5 5 0 0 0 8.500-1z" fill="${c}"/><path d="M16 18v-5M24 18v-5" stroke="${d}" stroke-width="2"/><ellipse cx="20" cy="25" rx="12" ry="8.500" fill="${c}"/>${ojo(16,12,2.600)}${ojo(24,12,2.600)}<path d="M16 28q4 2.500 8 0" stroke="${d}" stroke-width="1.800" fill="none"/>`,
+ estrella:(c,d)=>`<path d="M20 3l5 11.500 12 1.200-9 8.300 2.500 12L20 29.800 9.500 36 12 24l-9-8.300 12-1.200z" fill="${c}" stroke="${d}" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="11" r="1.300" fill="${d}"/><circle cx="11" cy="17.500" r="1.300" fill="${d}"/><circle cx="29" cy="17.500" r="1.300" fill="${d}"/>${ojo(17,20)}${ojo(23,20)}<path d="M17.500 24.500q2.500 2 5 0" stroke="${d}" stroke-width="1.500" fill="none"/>`,
+ medusa:(c,d)=>`<path d="M11 20q-3 5 0 9t0 8M17 20q-3 5 0 9t0 8M23 20q3 5 0 9t0 8M29 20q3 5 0 9t0 8" stroke="${d}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M6 21a14 16 0 0 1 28 0q-3.500 3-7 0-3.500 3-7 0-3.500 3-7 0-3.500 3-7 0z" fill="${c}"/>${ojo(16,15)}${ojo(24,15)}`,
+ concha:(c,d)=>`<path d="M20 34L4 20Q5 6 20 5q15 1 16 15z" fill="${c}" stroke="${d}" stroke-width="2" stroke-linejoin="round"/><path d="M20 33V7M19 32L11 9M21 32l8-23M18 32L5.500 17M22 32l12.500-15" stroke="${d}" stroke-width="1.600"/><path d="M13 33h14l-2 3H15z" fill="${d}"/>`,
+ caracol:(c,d)=>`<path d="M36 33Q22 38 10 33 2 26 6 16 12 4 24 6q12 4 9 16l5 7z" fill="${c}" stroke="${d}" stroke-width="2" stroke-linejoin="round"/><path d="M20 19q3-1 3 2 0 4-5 4-6-1-5-7 2-7 9-6 7 2 6 10-2 7-8 8" fill="none" stroke="${d}" stroke-width="2"/>`,
+ sombrilla:(c,d)=>`<path d="M20 6v29" stroke="#a5683a" stroke-width="2.500"/><path d="M3 21a17 16 0 0 1 34 0z" fill="#fff" stroke="${d}" stroke-width="1.500"/><path d="M3 21A17 16 0 0 1 20 5q-9 5-9 16zM20 5q-3 6-3 16h6q0-10-3-16zM37 21A17 16 0 0 0 20 5q9 5 9 16z" fill="${c}"/><ellipse cx="20" cy="35.500" rx="10" ry="2.500" fill="#ead2a0"/>`,
+ salvavidas:(c,d)=>`<circle cx="20" cy="20" r="11.500" fill="none" stroke="${d}" stroke-width="10"/><circle cx="20" cy="20" r="11.500" fill="none" stroke="#fff" stroke-width="8"/><circle cx="20" cy="20" r="11.500" fill="none" stroke="${c}" stroke-width="8" stroke-dasharray="9 9.060"/>`,
+ pala:(c,d)=>`<path d="M20 5v18" stroke="${d}" stroke-width="3.500"/><path d="M14 5h12" stroke="${d}" stroke-width="4" stroke-linecap="round"/><path d="M12 20h16v8q-2 7-8 9-6-2-8-9z" fill="${c}"/><path d="M20 24v8" stroke="${d}" stroke-width="2"/>`,
+ sandalia:(c,d)=>`<path d="M20 3q9 0 9 11 0 5-2 10 1 13-7 13t-7-13q-2-5-2-10Q11 3 20 3z" fill="${c}" stroke="${d}" stroke-width="2"/><path d="M20 10q-6 4-7 12M20 10q6 4 7 12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+ lentes:(c,d)=>`<path d="M4 17L2 10M36 17l2-7" stroke="${d}" stroke-width="2.500" stroke-linecap="round"/><rect x="3" y="15" width="15" height="13" rx="6" fill="#222b45" stroke="${c}" stroke-width="3"/><rect x="22" y="15" width="15" height="13" rx="6" fill="#222b45" stroke="${c}" stroke-width="3"/><path d="M18 19q2-2 4 0" stroke="${c}" stroke-width="3" fill="none"/><path d="M8 19l3 3M27 19l3 3" stroke="#fff" stroke-width="1.600"/>`,
+ caballito:(c,d)=>`<path d="M17 12L6 14v4l10 1z" fill="${c}"/><path d="M15 9q3-6 9-4 7 3 5 11-1 5 0 9 0 9-8 10-6 0-6-5 1-4 5-3 2 1 1 3 3-1 3-5-5-1-6-8 1-3-1-5-3-1-2-3z" fill="${c}" stroke="${d}" stroke-width="1.500"/><path d="M29 17l6 3-6 5z" fill="${d}"/><path d="M19 5l2-3 2 3M25 5l3-2 0 4" stroke="${d}" stroke-width="2" fill="none"/>${ojo(20,10,2.200)}`
+};
+// Estos solo tienen un color propio
+const FIJO={
+ tiburón:`<path d="M2 24Q12 12 27 16l3-1 8-7-1 11 2 11-8-6q-12 9-29 0z" fill="#7487a6"/><path d="M16 14l6-10 3 12z" fill="#566a8a"/><path d="M3 24q12 4 26 0-12 8-26 0z" fill="#fff"/><path d="M14 27l-1 8 7-7z" fill="#566a8a"/>${ojo(10,20)}<path d="M17 18v4M19.500 18v4" stroke="#566a8a" stroke-width="1.300"/>`,
+ ballena:`<path d="M12 12V8M12 8Q9 3 6 6M12 8q3-5 6-2" stroke="#5aa9ff" stroke-width="2.200" fill="none" stroke-linecap="round"/><path d="M3 24q0-11 13-11 9 0 14 9 3-1 3-6-4 0-4-5 4 0 5 3 1-3 5-3 0 5-4 5 1 18-15 18H14Q3 34 3 24z" fill="#2f6bc9"/><path d="M4 27q8 3 20 1-3 6-12 6-7-1-8-7z" fill="#dbe9ff"/>${ojo(10,22)}`,
+ delfín:`<path d="M2 23q4-2 6-5Q14 8 25 11l1-6 5 8q6 6 5 15l4 5-7-1-6 3 3-6Q26 20 16 22q-6 3-14 1z" fill="#4c9be8"/><path d="M8 22q7 0 10-1 7 0 11 6-1-10-12-9-4 0-9 4z" fill="#dff0ff"/><path d="M17 22l1 7 5-6z" fill="#2a6cb0"/>${ojo(12,18,1.700)}`,
+ tortuga:`<path d="M10 14L4 8M28 14l6-6M10 28l-5 6M27 28l6 5" stroke="#5aa35a" stroke-width="6" stroke-linecap="round"/><circle cx="35" cy="21" r="4.500" fill="#5aa35a"/><ellipse cx="19" cy="21" rx="14" ry="11.500" fill="#2f7a3d"/><path d="M19 13l6 4v8l-6 4-6-4v-8zM19 13V9.500M25 17l4-3M25 25l4 3M19 29v3.500M13 25l-4 3M13 17l-4-3" fill="#6cbf6c" stroke="#1d5229" stroke-width="1.800"/>${ojo(36,20,1.500)}`,
+ pingüino:`<ellipse cx="20" cy="21" rx="12" ry="15" fill="#222b45"/><ellipse cx="20" cy="24" rx="8" ry="11" fill="#fff"/>${ojo(16.5,13)}${ojo(23.5,13)}<path d="M17 17h6l-3 4zM12 36h7M21 36h7" fill="#ff8a3d" stroke="#ff8a3d" stroke-width="2.500" stroke-linecap="round"/><path d="M8.500 18Q4 24 6 29M31.500 18q4.500 6 2.500 11" stroke="#222b45" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+ palmera:`<path d="M19 36q-2-12 3-22" stroke="#a5683a" stroke-width="4" fill="none"/><path d="M22 14Q12 4 4 13q9-3 18 1zM22 14Q32 3 38 13q-8-3-16 1zM22 14Q10 13 8 24q6-8 14-10zM22 14q12 0 13 11-5-9-13-11zM22 14Q20 5 26 3q3 6-4 11z" fill="#2fa35a" stroke="#14703c"/><ellipse cx="19" cy="36" rx="13" ry="3" fill="#ead2a0"/>`,
+ ancla:`<circle cx="20" cy="7" r="3.500" fill="none" stroke="#39425f" stroke-width="3"/><path d="M20 10v25M12 16h16M5 23q2 12 15 12t15-12M5 23l-2 6M5 23l5 4M35 23l2 6M35 23l-5 4" stroke="#39425f" stroke-width="3.400" fill="none" stroke-linecap="round"/>`,
+ faro:`<path d="M14 14h12l3 21H11z" fill="#fff" stroke="#a81f2c" stroke-width="1.500"/><path d="M13.500 19h13l.7 5H12.800zM12.200 29h15.600l.8 6H11.400z" fill="#ef4b4b"/><rect x="14" y="7" width="12" height="7" fill="#bfe4ff" stroke="#39425f" stroke-width="1.500"/><path d="M12 7l8-5 8 5z" fill="#a81f2c"/><path d="M11 10L3 7M11 11l-8 3M29 10l8-3M29 11l8 3" stroke="#5aa9ff" stroke-width="1.800"/>`,
+ castillo:`<path d="M4 36V18h4v3h3v-3h4v5h2V12h2.500v3h3v-3H25v11h2v-5h4v3h3v-3h3v18z" fill="#e3c48b" stroke="#a5804a" stroke-width="1.500"/><path d="M16.500 36v-5a3.500 3.500 0 0 1 7 0v5z" fill="#8a6536"/><path d="M21 12V4l7 2.500-7 2.500" fill="#ef4b4b" stroke="#8a6536" stroke-width="1.300"/>`,
+ coco:`<path d="M24 14L30 2" stroke="#ff5fa2" stroke-width="2.600"/><circle cx="20" cy="23" r="13.500" fill="#7a4a2a"/><ellipse cx="20" cy="15.500" rx="11" ry="4.800" fill="#fff" stroke="#5a3420" stroke-width="1.500"/><ellipse cx="20" cy="15.500" rx="7.500" ry="2.800" fill="#d8efff"/><path d="M12 25l3 2M22 29l4-1M17 32l3 1" stroke="#5a3420" stroke-width="1.600"/>`,
+ ola:`<path d="M2 34V24Q6 8 21 7q12 1 14 11-6-6-12-2-5 5 1 9 7 4 14 1v8z" fill="#2f7bff"/><path d="M4 24Q9 11 21 10M10 29q3-9 8-11" stroke="#fff" stroke-width="2.400" fill="none" stroke-linecap="round"/>`
+};
+const NC=Object.keys(COL),VAR=Object.keys(DIB),UNI=Object.keys(FIJO);
+// Un objeto se nombra "pelota roja" con su dibujo y color: "pelota|rojo"
+const dib=o=>{const [n,c]=o.split('|');return `<svg viewBox="0 0 40 40" aria-hidden="true">${c?DIB[n](...COL[c]):FIJO[n]}</svg>`};
+const nom=o=>o.replace('|',' de color ');
+// rep: cuántas veces puede salir el mismo objeto en colores distintos
+function sortea(t,rep){
+  const l=[];if(rep<2)return revuelve([...VAR.map(n=>n+'|'+NC[ri(6)]),...UNI]).slice(0,t);
+  for(const n of revuelve([...VAR,...UNI])){if(l.length>=t)break;if(FIJO[n])l.push(n);else revuelve(NC.slice()).slice(0,rep).forEach(c=>l.push(n+'|'+c))}
+  return revuelve(l.slice(0,t));
+}
+const g=lee('quehabia',{rec:0,niv:1,tie:1});
+Object.assign(SON,{
+  telon:()=>nota(240,0,.5,.1,'triangle',120),
+  abre:()=>nota(150,0,.5,.1,'triangle',330),
+  bien:k=>{const f=523*2**([0,2,4,5,7,9,11,12,14,16,17,19][k%12]/12);nota(f,0,.2,.2,'triangle');nota(f*2,.04,.15,.07)},
+  tic:()=>nota(900,0,.05,.1,'square')
+});
+const cuantos=n=>Math.min(12,4+Math.floor((n-1)/2)),opciones=n=>Math.min(24,cuantos(n)*2+(n>10?2:0)+(n%2?0:1)),mirar=n=>(2.200+cuantos(n)*.75)*Math.max(.7,1-n*.015)*g.tie;
+let J=null,cor=false,ult=0;
+function menu(){
+  cor=false;J=null;$('juego').hidden=true;cierra();$('menu').hidden=false;
+  $('rec').innerHTML=g.rec?`Tu récord<b>${g.rec} puntos</b>Llegaste al nivel ${g.niv}`:'Todavía no tienes récord. ¡A jugar!';
+  $('b1').textContent=g.niv>1?`Continuar en el nivel ${g.niv}`:'Jugar';$('b2').hidden=g.niv<2;
+  [...$('tie').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===g.tie));$('son').textContent=txSon();
+}
+function reparte(l,tag){
+  const c=$('caja'),w=c.clientWidth-24,h=c.clientHeight-24;let m=[0,1];
+  for(let k=1;k<=l.length;k++){const f=Math.ceil(l.length/k),t=Math.min((w-8*(k-1))/k,(h-8*(f-1))/f);if(t>m[0])m=[t,k]}
+  $('obj').style.cssText=`--l:${Math.min(130,Math.floor(m[0]))}px;grid-template-columns:repeat(${m[1]},var(--l))`;
+  $('obj').innerHTML=l.map(o=>{return `<${tag} data-o="${o}" role="${tag==='div'?'img':'button'}" aria-label="${nom(o)}">${dib(o)}</${tag}>`}).join('');
+}
+function nivel(n,pts,vidas){
+  cierra();$('menu').hidden=true;$('juego').hidden=false;
+  // Desde el nivel 6 hay objetos iguales en otro color: también hay que recordar el color
+  const k=cuantos(n),t=opciones(n),l=sortea(t,n<6?1:n<11?2:n<16?3:4);
+  J={n,pts,vidas,hay:l.slice(0,k),todo:revuelve(l.slice()),ok:0,mal:0,f:'mira',t:mirar(n)};J.tt=J.t;
+  datos();$('dice').textContent=`Recuerda estos ${k} objetos`;reparte(revuelve(J.hay.slice()),'div');
+  $('caja').classList.remove('cer');suena('abre');cor=true;ult=performance.now();
+}
+function datos(){$('nom').innerHTML=`Nivel ${J.n}<small><span role="img" aria-label="${J.vidas} oportunidades">${'♥'.repeat(J.vidas)+'♡'.repeat(3-J.vidas)}</span></small>`;$('pts').innerHTML=`${J.pts}<small>Récord: ${Math.max(g.rec,J.pts)}</small>`}
+const faltan=()=>$('dice').textContent=J.ok?`Te faltan ${J.hay.length-J.ok}`:`¿Cuáles estaban? Son ${J.hay.length}`;
+function avanza(dt){
+  J.t-=dt;
+  if(J.f==='mira'){
+    $('bar').firstChild.style.width=Math.max(0,J.t/J.tt*100)+'%';
+    const s=Math.ceil(J.t);if(s>0&&s<=3&&s!==J.s){J.s=s;suena('tic')}
+    if(J.t<=0){J.f='cierra';J.t=1.300;$('caja').classList.add('cer');$('dice').textContent='Se cierra el telón…';suena('telon')}
+  }else if(J.f==='cierra'&&J.t<=0){J.f='elige';reparte(J.todo,'button');$('caja').classList.remove('cer');suena('abre');faltan()}
+}
+function record(){const n=J.pts>g.rec;if(n)g.rec=J.pts;graba('quehabia',g);return n}
+$('obj').onclick=e=>{
+  const b=e.target.closest('button');if(!b||!J||!cor||J.f!=='elige'||b.className)return;
+  if(J.hay.includes(b.dataset.o)){
+    b.className='si';J.ok++;J.pts+=10*J.n;suena('bien',J.ok);datos();if(J.ok<J.hay.length)return faltan();
+    J.f='fin';const mi=J,lim=!J.mal;if(lim)J.pts+=20*J.n;g.niv=Math.max(g.niv,J.n+1);record();datos();
+    $('dice').textContent=lim?'¡Perfecto, sin errores!':'¡Los encontraste todos!';setTimeout(()=>suena('gana'),200);
+    setTimeout(()=>{if(J===mi)sigue(mi)},1500);
+  }else{
+    b.className='no';J.mal++;J.vidas--;suena('mal');datos();
+    if(J.vidas>0){$('dice').textContent='Ese no estaba';const mi=J;setTimeout(()=>{if(J===mi&&J.f==='elige')faltan()},1100);return}
+    J.f='fin';const mi=J,n=record();$('dice').textContent='Estos eran los que faltaban';
+    [...$('obj').children].forEach(x=>{if(!x.className&&J.hay.includes(x.dataset.o))x.className='era'});
+    setTimeout(()=>{if(J===mi){suena('pierde');aviso('Se acabaron las oportunidades',`${mi.pts} puntos en el nivel ${mi.n}.`+(n?' ¡Nuevo récord!':''),[['Intentar este nivel otra vez',()=>nivel(mi.n,0,3)],['Volver al menú',menu]])}},2400);
+  }
+};
+// Cambia de nivel con el telón cerrado, para no ver el siguiente antes de tiempo
+function sigue(mi){$('caja').classList.add('cer');suena('telon');setTimeout(()=>{if(J===mi){if(document.hidden||!cor)return aviso('¡Buen trabajo!','',[[`Ir al nivel ${mi.n+1}`,()=>nivel(mi.n+1,mi.pts,mi.vidas)],['Volver al menú',menu]]);nivel(mi.n+1,mi.pts,mi.vidas)}},750)}
+function cuadro(a){const dt=Math.min(.05,(a-ult)/1000);ult=a;if(cor&&J)avanza(dt);requestAnimationFrame(cuadro)}
+requestAnimationFrame(cuadro);
+function pausa(){
+  if(!cor||!J||J.f==='fin')return;cor=false;const mi=J;
+  // Si estabas mirando los objetos, al volver salen otros: así la pausa no da ventaja
+  aviso('En pausa',mi.f==='elige'?'':'Al continuar verás objetos nuevos.',[['Continuar',()=>{if(mi.f==='elige'){cierra();cor=true;ult=performance.now()}else nivel(mi.n,mi.pts,mi.vidas)}],botonSon(),['Volver al menú',()=>{record();menu()}]]);
+}
+$('pausa').onclick=pausa;$('todos').onclick=()=>{if(!cor)return;pausa();$('at').textContent='¿Salir de este juego?'};alSalir=()=>{if(J)record()};document.addEventListener('visibilitychange',()=>{if(document.hidden)pausa()});
+$('b1').onclick=()=>nivel(g.niv,0,3);$('b2').onclick=()=>nivel(1,0,3);$('son').onclick=()=>{cambiaSon();menu()};
+$('tie').onclick=e=>{const b=e.target.closest('button');if(b){g.tie=+b.dataset.v;graba('quehabia',g);menu()}};
+window.addEventListener('resize',()=>{if(J&&(J.f==='mira'||J.f==='elige')&&!J.ok&&!J.mal)reparte(J.f==='mira'?J.hay:J.todo,J.f==='mira'?'div':'button')});
+menu();
+</script>
+</body>
+</html>

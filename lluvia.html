@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Lluvia de números</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2350b8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="icon" href="icono.png">
+<link rel="stylesheet" href="comun.css">
+<style>
+#cielo{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:14px;background:linear-gradient(#8fc7ff,#d9efff)}
+.gota{position:absolute;left:0;top:0;width:86px;height:104px;will-change:transform}
+.gota svg{position:absolute;inset:0;width:100%;height:100%}
+.gota b{position:absolute;left:0;right:0;top:46px;text-align:center;font-size:23px;line-height:1.1;color:#fff;font-weight:800;white-space:nowrap}
+.gota.x b{color:#2a0716}
+.gota.pum{animation:pum .28s forwards}
+@keyframes pum{to{scale:1.5;opacity:0}}
+#mar{position:absolute;left:0;right:0;bottom:0;height:10%;transition:height .7s}
+#mar svg{position:absolute;left:0;top:-13px;width:100%;height:14px}
+#mar div{position:absolute;inset:0;background:#1746a8}
+.mas{position:absolute;font-size:26px;font-weight:800;color:#14275e;animation:sube .8s forwards;pointer-events:none}
+@keyframes sube{to{translate:0 -50px;opacity:0}}
+#vis{background:#fff;color:var(--noche);border-radius:12px;height:48px;font-size:32px;font-weight:800;line-height:48px;text-align:center;font-variant-numeric:tabular-nums}
+#vis.mal{background:#ffd0d0;color:#b3001b;animation:tb .25s}
+@keyframes tb{25%{translate:-8px 0}75%{translate:8px 0}}
+#pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#pad button{background:#fff;color:var(--noche);font-size:26px;line-height:1;min-height:52px;padding:0}
+#pad .o{background:var(--noche);color:#fff;font-size:17px}
+#pad .p{background:var(--rosa);color:#2a0716;font-size:20px}
+@media(prefers-reduced-motion:reduce){.gota.pum,.mas,#vis.mal{animation-duration:.01s}}
+@media(min-aspect-ratio:1/1) and (max-height:600px){#juego{display:grid;max-width:none;grid-template-columns:1fr 300px;grid-template-rows:auto auto 1fr}#cielo{grid-column:1;grid-row:1/4}#pad button{min-height:44px}}
+</style>
+</head>
+<body>
+<main id="menu" class="v"><div>
+  <a id="casa" href="./">← Todos los juegos</a>
+  <h1>Lluvia de números</h1>
+  <p>Resuelve cada operación antes de que la gota caiga al mar. Cada gota que cae hace subir el agua: a la tercera se acaba. La gota rosa revienta todas las que estén en el aire.</p>
+  <div class="rec" id="rec"></div>
+  <button class="p" id="b1">Jugar</button>
+  <div class="op"><span>Operaciones</span><div id="ops"><button data-o="+" aria-label="Sumas">+</button><button data-o="−" aria-label="Restas">−</button><button data-o="×" aria-label="Multiplicaciones">×</button><button data-o="÷" aria-label="Divisiones">÷</button></div></div>
+  <div class="op"><span>Empezar en</span><div id="dif"><button data-v="1">Básico</button><button data-v="5">Intermedio</button><button data-v="9">Avanzado</button></div></div>
+  <button id="son"></button>
+</div></main>
+<main id="juego" class="v" hidden>
+  <div id="cielo"><div id="mar"><svg viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14V7q25-12 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0v7z" fill="#1746a8"/></svg><div></div></div></div>
+  <div id="top" style="order:-1"><div class="izq"><button id="todos" class="ic" aria-label="Todos los juegos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L12 4l9 7.500M6 10v10h4.500v-6h3v6H18V10" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="pausa" class="ic" aria-label="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/></svg></button></div><div id="nom"></div><div id="pts"></div></div>
+  <div id="vis" aria-live="polite"></div>
+  <div id="pad"></div>
+</main>
+<script src="comun.js"></script>
+<script>
+const g=lee('lluvia',{rec:0,niv:1,bue:0,ops:'+−×÷',dif:1});
+Object.assign(SON,{
+  tecla:()=>nota(660,0,.04,.07,'triangle'),
+  bien:k=>{const f=523*2**([0,2,4,7,9,12][k%6]/12);nota(f,0,.16,.2,'triangle',f*1.500);nota(f*2,.06,.14,.08)},
+  todas:()=>[523,659,784,988,1175,1568].forEach((f,k)=>nota(f,k*.05,.3,.15,'triangle')),
+  cae:()=>{nota(420,0,.35,.22,'sine',90);nota(180,.12,.45,.16,'triangle',60)},
+  sube:()=>[659,880,1109].forEach((f,k)=>nota(f,k*.08,.2,.13,'triangle'))
+});
+const en=(a,b)=>a+ri(b-a+1);
+// Operación según el nivel: empieza con 2 + 3 o 9 ÷ 3 y va creciendo. Todas dan entero, sin negativos
+function opera(n,o=g.ops[ri(g.ops.length)]){
+  const s=Math.min(60,3+n*3),m=Math.min(12,3+Math.floor(n*.7)),f=Math.min(12,2+Math.floor(n*.7));
+  let a,b;
+  if(o==='+'){a=en(1,s);b=en(1,s);return{t:`${a} + ${b}`,r:a+b}}
+  if(o==='−'){a=en(2,s+3);b=en(1,a);return{t:`${a} − ${b}`,r:a-b}}
+  if(o==='×'){a=en(n<4?1:2,m);b=en(n<4?1:2,m+1);if(ri(2))[a,b]=[b,a];return{t:`${a} × ${b}`,r:a*b}}
+  b=en(2,f+1);a=en(1,m);return{t:`${a*b} ÷ ${b}`,r:a};
+}
+let J=null,cor=false,ult=0;
+function menu(){
+  cor=false;J=null;$('juego').hidden=true;cierra();$('menu').hidden=false;
+  $('rec').innerHTML=g.rec?`Tu récord<b>${g.rec} puntos</b>${g.bue} aciertos, nivel ${g.niv}`:'Todavía no tienes récord. ¡A jugar!';
+  [...$('ops').children].forEach(b=>b.setAttribute('aria-pressed',g.ops.includes(b.dataset.o)));
+  [...$('dif').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===g.dif));$('son').textContent=txSon();
+}
+function empieza(){
+  cierra();$('menu').hidden=true;$('juego').hidden=false;$('cielo').querySelectorAll('.gota,.mas').forEach(e=>e.remove());
+  J={n:g.dif,pts:0,bue:0,err:0,mal:0,g:[],sig:.4,esp:8,txt:'',car:-1,uso:[]};mar();datos();ve('');cor=true;ult=performance.now();
+}
+const mar=()=>$('mar').style.height=[9,20,31,45][J.mal]+'%';
+const cae=()=>Math.max(6,15-J.n*.7),cada=()=>Math.max(1.500,3.500-J.n*.17);
+function datos(){$('nom').innerHTML=`Nivel ${J.n}<small>${J.mal} de 3 gotas al mar</small>`;$('pts').innerHTML=`${J.pts}<small>Récord: ${Math.max(g.rec,J.pts)}</small>`}
+function ve(t){J.txt=t;$('vis').textContent=t||'·'}
+function gota(){
+  const x=--J.esp<=0;if(x)J.esp=9+ri(5);
+  let q,k=0;do q=opera(J.n);while(k++<25&&J.g.some(o=>o.t===q.t||o.r===q.r));
+  const w=$('cielo').clientWidth,n=Math.max(1,Math.floor(w/90)),l=Array.from({length:n},(_,i)=>i).filter(i=>!J.uso.slice(-Math.min(2,n-1)).includes(i)),c=l[ri(l.length)];J.uso.push(c);
+  const e=document.createElement('div');e.className='gota'+(x?' x':'');
+  e.innerHTML=`<svg viewBox="0 0 86 104" aria-hidden="true"><path d="M43 2C55 26 82 42 82 64a39 38 0 0 1-78 0C4 42 31 26 43 2z" fill="${x?'#ff5fa2':'#2a63dc'}" stroke="#fff" stroke-width="3"/><path d="M17 70a26 26 0 0 0 12 20" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/></svg><b></b>`;
+  e.querySelector('b').textContent=q.t;if(q.t.length>7)e.querySelector('b').style.fontSize='19px';
+  const G={...q,x,e,px:c*w/n+(w/n-86)/2,y:-104};$('mar').before(e);J.g.push(G);lugar(G);
+}
+const lugar=o=>o.e.style.transform=`translate(${o.px}px,${o.y}px)`;
+function quita(o,c){J.g.splice(J.g.indexOf(o),1);if(c){o.e.style.transform='none';o.e.style.left=o.px+'px';o.e.style.top=o.y+'px';o.e.classList.add('pum');setTimeout(()=>o.e.remove(),300)}else o.e.remove()}
+function mas(o,p){const m=document.createElement('div');m.className='mas';m.textContent='+'+p;m.style.left=o.px+22+'px';m.style.top=Math.max(4,o.y+30)+'px';$('cielo').append(m);setTimeout(()=>m.remove(),800)}
+function revienta(l){
+  const x=l.some(o=>o.x),t=x?J.g.slice():l;
+  t.forEach(o=>{const p=10*J.n*(o.x?2:1);J.pts+=p;J.bue++;quita(o,1);mas(o,p)});
+  suena(x?'todas':'bien',J.bue);const n=g.dif+Math.floor(J.bue/8);if(n>J.n){J.n=n;suena('sube')}
+  ve('');datos();if(!J.g.length)J.sig=Math.min(J.sig,.5);
+}
+function tecla(k){
+  if(!cor||!J)return;
+  if(k==='b'){ve(J.txt.slice(0,-1));suena('tecla');return}
+  if(k==='ok'){if(!J.txt)return;const l=J.g.filter(o=>o.r===+J.txt);return l.length?revienta(l):falla()}
+  if(J.txt.length>=4)return;const t=(J.txt==='0'?'':J.txt)+k;ve(t);suena('tecla');
+  // Revienta sola si ya coincide y ninguna otra gota empieza con esos números; si hay duda, espera a OK
+  const l=J.g.filter(o=>o.r===+t);
+  if(l.length&&!J.g.some(o=>o.r!==+t&&String(o.r).startsWith(t)))revienta(l);
+  else if(J.g.length&&t.length>=Math.max(...J.g.map(o=>String(o.r).length))&&!l.length)falla();
+}
+function falla(){J.err++;suena('mal');const v=$('vis');v.classList.remove('mal');void v.offsetWidth;v.classList.add('mal');setTimeout(()=>v.classList.remove('mal'),260);setTimeout(()=>{if(J)ve('')},0)}
+function avanza(dt){
+  const h=$('cielo').clientHeight,m=h*(1-parseFloat($('mar').style.height)/100)-84;
+  if((J.sig-=dt)<=0){gota();J.sig=cada()}
+  for(const o of J.g.slice()){
+    o.y+=(h*.91+20)/cae()*dt;
+    if(o.y>=m){
+      quita(o);J.mal++;mar();suena('cae');datos();
+      if(J.mal>=3)return fin();
+      // Un respiro: el mar subió, así que las que ya quedaron pegadas al agua suben un poco
+      const m2=h*(1-parseFloat($('mar').style.height)/100)-84;J.g.forEach(q=>q.y=Math.min(q.y,m2-h*.14));
+    }
+    lugar(o);
+  }
+}
+function record(){const n=J.pts>g.rec;if(n){g.rec=J.pts;g.niv=J.n;g.bue=J.bue}graba('lluvia',g);return n}
+function fin(){
+  cor=false;const mi=J,n=record();
+  suena('pierde');setTimeout(()=>{if(J===mi)aviso('Subió la marea',`${mi.pts} puntos, ${mi.bue} aciertos y nivel ${mi.n}.`+(n?'\n¡Nuevo récord!':''),[['Jugar otra vez',empieza],['Volver al menú',menu]])},900);
+}
+function cuadro(a){const dt=Math.min(.05,(a-ult)/1000);ult=a;if(cor&&J)avanza(dt);requestAnimationFrame(cuadro)}
+requestAnimationFrame(cuadro);
+function pausa(){if(!cor)return;cor=false;$('cielo').style.visibility='hidden';aviso('En pausa','Las operaciones se tapan mientras descansas.',[['Continuar',()=>{cierra();$('cielo').style.visibility='';cor=true;ult=performance.now()}],botonSon(),['Volver al menú',()=>{$('cielo').style.visibility='';record();menu()}]])}
+$('pad').innerHTML=[['7'],['8'],['9'],['b','Borrar','o'],['4'],['5'],['6'],['0'],['1'],['2'],['3'],['ok','OK','p']].map(([k,t,c])=>`<button data-k="${k}" class="${c||''}">${t||k}</button>`).join('');
+$('pad').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();tecla(b.dataset.k)}});
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)tecla(b.dataset.k)});
+document.addEventListener('keydown',e=>{if(!J||!$('aviso').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('b');else if(e.key==='Enter'&&!e.target.closest('button')){e.preventDefault();tecla('ok')}else if(e.key==='p')pausa()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pausa()});
+$('pausa').onclick=pausa;$('todos').onclick=()=>{if(!cor)return;pausa();$('at').textContent='¿Salir de este juego?'};alSalir=()=>{if(J)record()};$('b1').onclick=()=>{$('b1').blur();empieza()};$('son').onclick=()=>{cambiaSon();menu()};
+$('ops').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=b.dataset.o,s='+−×÷'.split('').filter(x=>x===o?!g.ops.includes(o):g.ops.includes(x)).join('');if(s){g.ops=s;graba('lluvia',g)}menu()};
+$('dif').onclick=e=>{const b=e.target.closest('button');if(b){g.dif=+b.dataset.v;graba('lluvia',g);menu()}};
+menu();
+</script>
+</body>
+</html>

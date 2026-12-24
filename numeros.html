@@ -37,6 +37,7 @@ h1{font-size:clamp(34px,9vw,52px);line-height:1.05;margin:14px 0 8px}
 #niveles button:disabled{background:#3f69c9;color:#fff;cursor:default}
 #niveles button:disabled i{color:#fff;letter-spacing:0;font-size:14px}
 #juego{display:flex;flex-direction:column;gap:10px;max-width:900px;margin:auto}
+.izq{display:flex;gap:6px;justify-self:start}.izq button{padding:8px 10px}.ic{width:46px;display:grid;place-items:center}.ic svg{width:24px;height:24px;display:block}
 #top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
 #meta{text-align:center;line-height:1.1}
 #meta small{display:block;font-size:14px}
@@ -76,7 +77,7 @@ h1{font-size:clamp(34px,9vw,52px);line-height:1.05;margin:14px 0 8px}
 
 <main id="juego" class="v" hidden>
   <div id="top">
-    <button id="pausa">Pausa</button>
+    <div class="izq"><button id="todos" class="ic" aria-label="Todos los juegos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L12 4l9 7.500M6 10v10h4.500v-6h3v6H18V10" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="pausa" class="ic" aria-label="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/></svg></button></div>
     <div id="meta"><small id="nom"></small><span id="busca" aria-live="polite"></span></div>
     <div id="reloj"></div>
   </div>
@@ -125,9 +126,11 @@ var j=null,ult=0;
 let ac=null;
 function despierta(){
   if(!g.son)return;
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){ac=null}
+  try{if(navigator.audioSession)navigator.audioSession.type='playback';ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){ac=null}
 }
-for(const x of['pointerdown','pointerup','click'])document.addEventListener(x,despierta,true);
+for(const x of['pointerdown','pointerup','click','touchend'])document.addEventListener(x,despierta,true);
+// Al volver de otra app, iPhone a veces deja mudo el audio: se crea de nuevo en el siguiente toque
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac){try{ac.close()}catch(e){}ac=null}});
 // f: tono inicial, f2: tono final, en: cuándo empieza, dur: duración, vol: volumen
 function nota(f,en,dur,vol,tipo,f2){
   const t=ac.currentTime+en,o=ac.createOscillator(),v=ac.createGain();
@@ -266,6 +269,7 @@ $('tab').addEventListener('pointerdown',ev=>{
 function aviso(est,t,p,bs){
   $('est').textContent=est;$('at').textContent=t;$('ap').textContent=p;$('bot').innerHTML='';
   bs.forEach(([x,f],k)=>{const b=document.createElement('button');b.textContent=x;if(!k)b.className='p';b.onclick=f;$('bot').append(b)});
+  if(bs.length>1){const b=document.createElement('button');b.textContent='Todos los juegos';b.onclick=()=>location.href='./';$('bot').append(b)}
   $('aviso').hidden=false;$('bot').firstChild.focus();
 }
 function gana(){
@@ -286,7 +290,7 @@ function pausa(){
   if(!j||!j.corre)return;j.corre=false;const i=j.i;
   aviso('','En pausa','El tablero queda tapado mientras descansas.',[['Continuar',()=>{j.corre=true;ult=performance.now();$('aviso').hidden=true}],['Reiniciar nivel',()=>empieza(i)],[g.son?'Apagar sonido':'Activar sonido',e=>{cambiaSon();e.target.textContent=g.son?'Apagar sonido':'Activar sonido'}],['Ver niveles',menu]]);
 }
-$('pausa').onclick=pausa;
+$('pausa').onclick=pausa;$('todos').onclick=()=>{if(j&&!j.corre)return;pausa();$('at').textContent='¿Salir de este juego?'};
 $('otra').onclick=()=>j&&j.corre&&empieza(j.i);
 $('pista').onclick=()=>{if(!j||!j.corre||j.quieto)return;
   const e=$('tab').querySelector(`g[data-n="${meta()}"]`);if(e.classList.contains('pista'))return;

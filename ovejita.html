@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La ovejita</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2350b8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="icon" href="icono.png">
+<link rel="stylesheet" href="comun.css">
+<style>
+#caja{flex:1;min-height:0;position:relative}
+#tab{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#fle{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#fle button{background:#fff;color:var(--noche);min-height:58px;display:grid;place-items:center;touch-action:none}
+#fle svg{width:26px;height:26px}
+#listo{fill:#fff;stroke:#14275e;stroke-width:5;paint-order:stroke;font-weight:800;font-size:30px;text-anchor:middle}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="oveja" viewBox="0 0 40 40"><path d="M14 31v6M26 31v6" stroke="#33291f" stroke-width="4" stroke-linecap="round"/><g fill="#fff" stroke="#7d8aa8" stroke-width="1.5"><circle cx="11" cy="24" r="7.500"/><circle cx="29" cy="24" r="7.500"/><circle cx="14" cy="15" r="7.500"/><circle cx="26" cy="15" r="7.500"/><circle cx="20" cy="28" r="7.500"/></g><circle cx="20" cy="20" r="11" fill="#fff"/><ellipse cx="10.500" cy="19" rx="4" ry="2.400" fill="#33291f" transform="rotate(20 10.500 19)"/><ellipse cx="29.500" cy="19" rx="4" ry="2.400" fill="#33291f" transform="rotate(-20 29.500 19)"/><ellipse cx="20" cy="21" rx="7" ry="8" fill="#4a3b2d"/><circle cx="17" cy="19" r="2" fill="#fff"/><circle cx="23" cy="19" r="2" fill="#fff"/><circle cx="17" cy="19.400" r="1" fill="#111"/><circle cx="23" cy="19.400" r="1" fill="#111"/><path d="M18 25q2 1.800 4 0" stroke="#f3b6c4" stroke-width="1.600" fill="none" stroke-linecap="round"/><circle cx="20" cy="11" r="4.500" fill="#fff"/></symbol>
+  <symbol id="lobo" viewBox="0 0 40 40"><path d="M7 4l8 8H8zM33 4l-8 8h7z" fill="#3d4663"/><path d="M6 12q14-9 28 0l1 11-9 12h-12L5 23z" fill="#5d6888"/><path d="M12 22l8-4 8 4-3 11h-10z" fill="#dfe4f0"/><path d="M11 15l6 3M29 15l-6 3" stroke="#222b45" stroke-width="2.400" stroke-linecap="round"/><circle cx="14.500" cy="19.500" r="2.300" fill="#fff"/><circle cx="25.500" cy="19.500" r="2.300" fill="#fff"/><circle cx="14.800" cy="19.700" r="1.100" fill="#111"/><circle cx="25.200" cy="19.700" r="1.100" fill="#111"/><ellipse cx="20" cy="26" rx="3" ry="2.200" fill="#222b45"/><path d="M16 30q4 2 8 0" stroke="#222b45" stroke-width="1.600" fill="none"/></symbol>
+  <symbol id="lobom" viewBox="0 0 40 40"><path d="M9 13L1 15l5 7zM31 13l8 2-5 7z" fill="#3d4663"/><path d="M6 13q14-9 28 0l1 10-9 12h-12L5 23z" fill="#a3aecb"/><path d="M12 23l8-4 8 4-3 10h-10z" fill="#fff"/><path d="M10 16l5-3M30 16l-5-3" stroke="#222b45" stroke-width="2.200" stroke-linecap="round"/><circle cx="14.500" cy="19.500" r="3" fill="#fff"/><circle cx="25.500" cy="19.500" r="3" fill="#fff"/><circle cx="14.500" cy="20" r="1" fill="#111"/><circle cx="25.500" cy="20" r="1" fill="#111"/><ellipse cx="20" cy="26" rx="3" ry="2.200" fill="#222b45"/><ellipse cx="20" cy="31" rx="2" ry="1.800" fill="#222b45"/><path d="M34 3q4 6 0 8-4-2 0-8z" fill="#2f7bff" stroke="#fff"/></symbol>
+  <symbol id="campana" viewBox="0 0 40 40"><path d="M20 5v5" stroke="#14275e" stroke-width="4" stroke-linecap="round"/><path d="M9 29q4-4 4-11a7 7 0 0 1 14 0q0 7 4 11z" fill="#e0246f" stroke="#fff" stroke-width="2"/><circle cx="20" cy="32.500" r="3.500" fill="#14275e"/></symbol>
+  <symbol id="manzana" viewBox="0 0 40 40"><path d="M20 13q-12-7-13 6 0 13 9 15 4-2 8 0 9-2 9-15-1-13-13-6z" fill="#d9263c"/><path d="M20 13q0-6 4-8" stroke="#5a3420" stroke-width="2.500" fill="none"/><path d="M22 9q6-5 9-1-4 5-9 1z" fill="#2f8f4e"/></symbol>
+</defs></svg>
+<main id="menu" class="v"><div>
+  <a id="casa" href="./">← Todos los juegos</a>
+  <h1>La ovejita</h1>
+  <p>La ovejita se perdió en el jardín. Come todas las florecitas sin que te alcancen los lobos. Si tocas la campana del pastor, ellos huyen de ti.</p>
+  <div class="rec" id="rec"></div>
+  <button class="p" id="b1"></button>
+  <button id="b2"></button>
+  <div class="op"><span>Velocidad</span><div id="vel"><button data-v="0">Tranquila</button><button data-v="1">Normal</button><button data-v="2">Rápida</button></div></div>
+  <button id="son"></button>
+</div></main>
+<main id="juego" class="v" hidden>
+  <div id="top"><div class="izq"><button id="todos" class="ic" aria-label="Todos los juegos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L12 4l9 7.500M6 10v10h4.500v-6h3v6H18V10" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="pausa" class="ic" aria-label="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/></svg></button></div><div id="nom"></div><div id="pts"></div></div>
+  <div id="caja"><svg id="tab" viewBox="0 0 300 340" role="application" aria-label="Laberinto. Muévete con las flechas o deslizando el dedo."></svg></div>
+  <div id="fle"></div>
+</main>
+<script src="comun.js"></script>
+<script>
+const W=15,H=17,C=20,DX=[0,1,0,-1],DY=[-1,0,1,0],op=d=>(d+2)%4;
+const g=lee('ovejita',{rec:0,niv:1,vel:1});
+Object.assign(SON,{
+  come:k=>nota(k%2?520:440,0,.06,.09,'triangle'),
+  campana:()=>[1319,1047,1319,1568].forEach((f,k)=>nota(f,k*.1,.4,.13)),
+  huye:()=>{nota(300,0,.35,.15,'triangle',1200)},
+  fruta:()=>[784,988,1175].forEach((f,k)=>nota(f,k*.07,.18,.16,'triangle')),
+  atrapa:()=>{nota(520,0,.5,.2,'triangle',130);nota(260,.1,.5,.1,'sine',70)}
+});
+// Laberinto propio de cada nivel: simétrico y sin callejones sin salida
+function laberinto(niv){
+  let s=niv*7919+13;const R=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const m=Array(W*H).fill(1),ab=(x,y)=>{m[y*W+x]=0;m[y*W+W-1-x]=0},vis=new Set(),de=[[7,15]];
+  ab(7,15);vis.add('7,15');
+  const vec=(x,y)=>[0,1,2,3].map(d=>[x+2*DX[d],y+2*DY[d],d]).filter(([a,b])=>a>0&&a<=7&&b>0&&b<H-1);
+  while(de.length){const [x,y]=de[de.length-1],o=vec(x,y).filter(([a,b])=>!vis.has(a+','+b));if(!o.length){de.pop();continue}
+    const [a,b,d]=o[Math.floor(R()*o.length)];ab(x+DX[d],y+DY[d]);ab(a,b);vis.add(a+','+b);de.push([a,b])}
+  const abre=(x,y)=>{const o=vec(x,y).filter(([,,d])=>m[(y+DY[d])*W+x+DX[d]]);if(o.length){const d=o[Math.floor(R()*o.length)][2];ab(x+DX[d],y+DY[d])}};
+  for(let y=1;y<H;y+=2)for(let x=1;x<=7;x+=2)if([0,1,2,3].filter(d=>!m[(y+DY[d])*W+x+DX[d]]).length<2)abre(x,y);
+  for(let k=0;k<5;k++)abre(1+2*Math.floor(R()*4),1+2*Math.floor(R()*8));
+  return m;
+}
+let J=null,muro=[],cor=false,ult=0;
+const libre=(x,y,d)=>!muro[(y+DY[d])*W+x+DX[d]];
+// Distancia de cada casilla a una meta
+function lejos(x,y){const r=new Int16Array(W*H).fill(-1),q=[y*W+x];r[q[0]]=0;for(const c of q)for(let d=0;d<4;d++){const n=c+DX[d]+DY[d]*W;if(!muro[n]&&r[n]<0){r[n]=r[c]+1;q.push(n)}}return r}
+const CASA=[7,7];
+function menu(){
+  cor=false;J=null;$('juego').hidden=true;cierra();$('menu').hidden=false;
+  $('rec').innerHTML=g.rec?`Tu récord<b>${g.rec} puntos</b>Llegaste al nivel ${g.niv}`:'Todavía no tienes récord. ¡A jugar!';
+  $('b1').textContent=g.niv>1?`Continuar en el nivel ${g.niv}`:'Jugar';$('b2').hidden=g.niv<2;$('b2').textContent='Empezar desde el nivel 1';
+  [...$('vel').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===g.vel));$('son').textContent=txSon();
+}
+function nivel(n,pts,vidas){
+  cierra();$('menu').hidden=true;$('juego').hidden=false;muro=laberinto(n);
+  J={n,pts,vidas,flor:new Set(),camp:new Set([W+1,W+13,15*W+1,15*W+13]),miedo:0,racha:0,t:0,fase:0,man:0,com:0};
+  for(let c=0;c<W*H;c++)if(!muro[c]&&!J.camp.has(c)&&c!==15*W+7&&c!==CASA[1]*W+CASA[0])J.flor.add(c);
+  J.tot=J.flor.size;
+  const P=(c,o)=>`<use href="#${o}" x="${c%W*C}" y="${(c/W|0)*C}" width="${C}" height="${C}" data-c="${c}"/>`;
+  $('tab').innerHTML=`<rect width="300" height="340" rx="6" fill="#14532f"/>`+muro.map((m,c)=>m?'':`<rect x="${c%W*C-.5}" y="${(c/W|0)*C-.5}" width="21" height="21" fill="#d8efbf"/>`).join('')
+   +muro.map((m,c)=>m?`<rect x="${c%W*C+1}" y="${(c/W|0)*C+1}" width="18" height="16" rx="6" fill="#2f8f4e"/><circle cx="${c%W*C+6+c%5}" cy="${(c/W|0)*C+6}" r="2.500" fill="#4fb56d"/>`:'').join('')
+   +`<ellipse cx="${CASA[0]*C+10}" cy="${CASA[1]*C+11}" rx="9" ry="7.500" fill="#5a4632"/><g id="flo">`+[...J.flor].map(c=>`<g data-c="${c}"><circle cx="${c%W*C+10}" cy="${(c/W|0)*C+10}" r="3.400" fill="#e0246f"/><circle cx="${c%W*C+10}" cy="${(c/W|0)*C+10}" r="1.300" fill="#fff"/></g>`).join('')+[...J.camp].map(c=>P(c,'campana')).join('')+'</g>'
+   +`<g id="mz"></g><g id="act"></g><text id="listo" x="150" y="240"></text>`;
+  J.el={};$('flo').childNodes.forEach(e=>J.el[e.dataset.c]=e);
+  coloca();
+}
+const VEL=[.72,1,1.25];
+function coloca(){
+  J.o={x:7,y:15,d:-1,q:-1,f:0};J.miedo=0;J.fase=0;
+  const n=Math.min(4,2+Math.floor((J.n-1)/2));
+  J.l=Array.from({length:n},(_,i)=>({i,x:CASA[0],y:CASA[1],d:-1,f:0,e:'casa',t:1+i*2.500}));
+  $('act').innerHTML=J.l.map(l=>`<use href="#lobo" width="24" height="24" x="-2" y="-2"/>`).join('')+'<use href="#oveja" width="25" height="25" x="-2.500" y="-3"/>';
+  J.a=[...$('act').children];J.esp=1.300;$('listo').textContent='¿Lista?';datos();pinta();cor=true;ult=performance.now();
+}
+function datos(){$('nom').innerHTML=`Nivel ${J.n}<small><span role="img" aria-label="${J.vidas} oportunidades">${'♥'.repeat(J.vidas)+'♡'.repeat(3-J.vidas)}</span></small>`;$('pts').innerHTML=`${J.pts}<small>Récord: ${Math.max(g.rec,J.pts)}</small>`}
+const pos=a=>[a.x+(a.d<0?0:DX[a.d]*a.f),a.y+(a.d<0?0:DY[a.d]*a.f)];
+function pinta(){
+  [...J.l,J.o].forEach((a,i)=>{const [x,y]=pos(a),e=J.a[i];e.setAttribute('transform',`translate(${(x*C).toFixed(2)} ${(y*C).toFixed(2)})`);
+    if(a!==J.o){const h=a.e==='huye'||(J.miedo>0&&a.e==='anda')?'#lobom':'#lobo';if(a.h!==h){e.setAttribute('href',h);a.h=h}e.setAttribute('opacity',a.e==='huye'?.5:J.miedo>0&&J.miedo<2&&a.e==='anda'&&J.t*6%2<1?.55:1)}});
+}
+function mueve(a,dist,elige,llega){
+  for(let k=0;dist>1e-6&&k<9;k++){
+    if(a.f===0){a.d=elige(a);if(a.d<0)return}
+    const p=Math.min(dist,1-a.f);a.f+=p;dist-=p;
+    if(a.f>.99999){a.x+=DX[a.d];a.y+=DY[a.d];a.f=0;if(llega)llega(a)}
+  }
+}
+function eligeO(o){if(o.q>=0&&libre(o.x,o.y,o.q))return o.q;return o.d>=0&&libre(o.x,o.y,o.d)?o.d:-1}
+function llegaO(o){
+  const c=o.y*W+o.x;
+  if(J.flor.delete(c)){J.el[c].remove();J.pts+=10;J.com++;suena('come',J.com);datos();
+    if(J.com===Math.floor(J.tot/2)){J.man=9;$('mz').innerHTML=`<use href="#manzana" x="${CASA[0]*C}" y="${11*C}" width="20" height="20"/>`;J.mc=lugarM()}}
+  if(J.camp.delete(c)){J.el[c].remove();J.pts+=50;J.racha=0;J.miedo=Math.max(3,8-J.n*.4);J.l.forEach(l=>{if(l.e==='anda')voltea(l)});suena('campana');datos()}
+  if(J.man>0&&c===J.mc){J.man=0;$('mz').innerHTML='';J.pts+=300;suena('fruta');datos()}
+}
+// La manzana sale en la casilla libre más cercana al centro de abajo
+function lugarM(){let b=0,m=99;for(let c=0;c<W*H;c++)if(!muro[c]){const v=Math.abs(c%W-7)+Math.abs((c/W|0)-11);if(v<m){m=v;b=c}}const u=$('mz').firstChild;u.setAttribute('x',b%W*C);u.setAttribute('y',(b/W|0)*C);return b}
+function voltea(a){if(a.d<0||a.f===0)return;a.x+=DX[a.d];a.y+=DY[a.d];a.f=1-a.f;a.d=op(a.d)}
+const ESQ=[[1,1],[13,1],[1,15],[13,15]];
+function eligeL(l){
+  let o=[0,1,2,3].filter(d=>libre(l.x,l.y,d));if(o.length>1&&l.d>=0&&l.e!=='huye')o=o.filter(d=>d!==op(l.d));
+  const mejor=(x,y,s)=>{const r=lejos(x,y);return o.reduce((a,d)=>{const v=s*r[(l.y+DY[d])*W+l.x+DX[d]];return v<a[0]?[v,d]:a},[1e9,o[0]])[1]};
+  if(l.e==='huye')return mejor(...CASA,1);
+  if(J.miedo>0)return Math.random()<.3?o[ri(o.length)]:mejor(J.o.x,J.o.y,-1);
+  if(Math.random()<Math.max(.04,.34-J.n*.03))return o[ri(o.length)];
+  if(J.fase%20<5)return mejor(...ESQ[l.i],1);
+  let {x,y}=J.o;
+  // Cada lobo piensa distinto: uno sigue, otro se adelanta, otro ronda y otro duda si está cerca
+  if(l.i===1&&J.o.d>=0)for(let k=0;k<4&&libre(x,y,J.o.d);k++){x+=DX[J.o.d];y+=DY[J.o.d]}
+  if(l.i===2&&J.t%8<3)return o[ri(o.length)];
+  if(l.i===3&&Math.abs(l.x-x)+Math.abs(l.y-y)<5)return mejor(...ESQ[3],1);
+  return mejor(x,y,1);
+}
+function avanza(dt){
+  J.t+=dt;
+  if(J.esp>0){J.esp-=dt;if(J.esp<=0)$('listo').textContent='';return}
+  const v=VEL[g.vel];J.fase+=dt;if(J.miedo>0)J.miedo-=dt;if(J.man>0&&(J.man-=dt)<=0)$('mz').innerHTML='';
+  const o=J.o;if(o.q>=0&&o.d>=0&&o.q===op(o.d)&&o.f>0)voltea(o);
+  mueve(o,5.300*v*dt,eligeO,llegaO);
+  for(const l of J.l){
+    if(l.e==='casa'){if((l.t-=dt)<=0){l.e='anda';l.d=-1}continue}
+    mueve(l,(l.e==='huye'?13:J.miedo>0?2.600*v:Math.min(5.100,3.300+J.n*.15)*v)*dt,eligeL,a=>{if(a.e==='huye'&&a.x===CASA[0]&&a.y===CASA[1]){a.e='casa';a.t=2.500;a.d=-1}});
+    if(l.e==='casa')continue;
+    const [a,b]=pos(o),[c,e]=pos(l);
+    if(l.e==='anda'&&Math.hypot(a-c,b-e)<.62){
+      if(J.miedo>0){l.e='huye';if(l.f>0)voltea(l);J.racha++;J.pts+=200*J.racha;suena('huye');datos()}
+      else return alcanza();
+    }
+  }
+  if(!J.flor.size&&!J.camp.size)completa();
+}
+function record(){const n=J.pts>g.rec;if(n)g.rec=J.pts;graba('ovejita',g);return n}
+function alcanza(){
+  J.vidas--;suena('atrapa');cor=false;datos();const mi=J;
+  setTimeout(()=>{if(J!==mi)return;if(mi.vidas>0)return coloca();
+    const n=record();suena('pierde');aviso('Los lobos ganaron esta vez',`${mi.pts} puntos en el nivel ${mi.n}.`+(n?' ¡Nuevo récord!':''),[['Intentar este nivel otra vez',()=>nivel(mi.n,0,3)],['Volver al menú',menu]])},900);
+}
+function completa(){
+  cor=false;suena('gana');J.pts+=J.vidas*100;g.niv=Math.max(g.niv,J.n+1);const n=record(),mi=J;datos();
+  setTimeout(()=>{if(J===mi)aviso('¡De vuelta con su pastor!',`Terminaste el nivel ${mi.n} con ${mi.pts} puntos.`+(n?' ¡Nuevo récord!':''),[['Siguiente nivel',()=>nivel(mi.n+1,mi.pts,mi.vidas)],['Volver al menú',menu]])},900);
+}
+function cuadro(a){const dt=Math.min(.05,(a-ult)/1000);ult=a;if(cor&&J){avanza(dt);if(J)pinta()}requestAnimationFrame(cuadro)}
+requestAnimationFrame(cuadro);
+function pausa(){if(!cor||!J)return;cor=false;aviso('En pausa','',[['Continuar',()=>{cierra();cor=true;ult=performance.now()}],botonSon(),['Volver al menú',()=>{record();menu()}]])}
+const gira=d=>{if(J)J.o.q=d};
+$('fle').innerHTML=[[3,-90,'Izquierda'],[0,0,'Arriba'],[2,180,'Abajo'],[1,90,'Derecha']].map(([d,a,n])=>`<button data-d="${d}" aria-label="${n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(${a} 12 12)" d="M12 20V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('');
+$('fle').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b)gira(+b.dataset.d)});
+$('fle').addEventListener('contextmenu',e=>e.preventDefault());
+let ini=null;
+$('caja').addEventListener('pointerdown',e=>ini=[e.clientX,e.clientY]);
+window.addEventListener('pointermove',e=>{if(!ini)return;const x=e.clientX-ini[0],y=e.clientY-ini[1];if(Math.max(Math.abs(x),Math.abs(y))<18)return;ini=[e.clientX,e.clientY];gira(Math.abs(x)>Math.abs(y)?(x>0?1:3):(y>0?2:0))});
+for(const x of['pointerup','pointercancel'])window.addEventListener(x,()=>ini=null);
+document.addEventListener('keydown',e=>{const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(d!==undefined&&J&&$('aviso').hidden){e.preventDefault();gira(d)}else if(e.key==='p')pausa()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pausa()});
+$('pausa').onclick=pausa;$('todos').onclick=()=>{if(!cor)return;pausa();$('at').textContent='¿Salir de este juego?'};alSalir=()=>{if(J)record()};$('b1').onclick=()=>nivel(g.niv,0,3);$('b2').onclick=()=>nivel(1,0,3);
+$('vel').onclick=e=>{const b=e.target.closest('button');if(b){g.vel=+b.dataset.v;graba('ovejita',g);menu()}};
+$('son').onclick=()=>{cambiaSon();menu()};
+menu();
+</script>
+</body>
+</html>
