@@ -11,6 +11,8 @@
 <link rel="icon" href="icono.png">
 <link rel="stylesheet" href="comun.css">
 <style>
+#cab{display:grid;grid-template-columns:1fr 112px;align-items:center}
+#sal{width:112px;height:112px;background:#d8efbf;border-radius:18px}
 #caja{flex:1;min-height:0;position:relative}
 #tab{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #fle{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:420px;margin:auto;touch-action:none}
@@ -23,16 +25,20 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <symbol id="oveja" viewBox="0 0 40 40"><path d="M14 31v6M26 31v6" stroke="#33291f" stroke-width="4" stroke-linecap="round"/><g fill="#fff" stroke="#7d8aa8" stroke-width="1.5"><circle cx="11" cy="24" r="7.500"/><circle cx="29" cy="24" r="7.500"/><circle cx="14" cy="15" r="7.500"/><circle cx="26" cy="15" r="7.500"/><circle cx="20" cy="28" r="7.500"/></g><circle cx="20" cy="20" r="11" fill="#fff"/><ellipse cx="10.500" cy="19" rx="4" ry="2.400" fill="#33291f" transform="rotate(20 10.500 19)"/><ellipse cx="29.500" cy="19" rx="4" ry="2.400" fill="#33291f" transform="rotate(-20 29.500 19)"/><ellipse cx="20" cy="21" rx="7" ry="8" fill="#4a3b2d"/><circle cx="17" cy="19" r="2" fill="#fff"/><circle cx="23" cy="19" r="2" fill="#fff"/><circle cx="17" cy="19.400" r="1" fill="#111"/><circle cx="23" cy="19.400" r="1" fill="#111"/><path d="M18 25q2 1.800 4 0" stroke="#f3b6c4" stroke-width="1.600" fill="none" stroke-linecap="round"/><circle cx="20" cy="11" r="4.500" fill="#fff"/></symbol>
   <symbol id="lobo" viewBox="0 0 40 40"><path d="M7 4l8 8H8zM33 4l-8 8h7z" fill="#3d4663"/><path d="M6 12q14-9 28 0l1 11-9 12h-12L5 23z" fill="#5d6888"/><path d="M12 22l8-4 8 4-3 11h-10z" fill="#dfe4f0"/><path d="M11 15l6 3M29 15l-6 3" stroke="#222b45" stroke-width="2.400" stroke-linecap="round"/><circle cx="14.500" cy="19.500" r="2.300" fill="#fff"/><circle cx="25.500" cy="19.500" r="2.300" fill="#fff"/><circle cx="14.800" cy="19.700" r="1.100" fill="#111"/><circle cx="25.200" cy="19.700" r="1.100" fill="#111"/><ellipse cx="20" cy="26" rx="3" ry="2.200" fill="#222b45"/><path d="M16 30q4 2 8 0" stroke="#222b45" stroke-width="1.600" fill="none"/></symbol>
   <symbol id="lobom" viewBox="0 0 40 40"><path d="M9 13L1 15l5 7zM31 13l8 2-5 7z" fill="#3d4663"/><path d="M6 13q14-9 28 0l1 10-9 12h-12L5 23z" fill="#a3aecb"/><path d="M12 23l8-4 8 4-3 10h-10z" fill="#fff"/><path d="M10 16l5-3M30 16l-5-3" stroke="#222b45" stroke-width="2.200" stroke-linecap="round"/><circle cx="14.500" cy="19.500" r="3" fill="#fff"/><circle cx="25.500" cy="19.500" r="3" fill="#fff"/><circle cx="14.500" cy="20" r="1" fill="#111"/><circle cx="25.500" cy="20" r="1" fill="#111"/><ellipse cx="20" cy="26" rx="3" ry="2.200" fill="#222b45"/><ellipse cx="20" cy="31" rx="2" ry="1.800" fill="#222b45"/><path d="M34 3q4 6 0 8-4-2 0-8z" fill="#2f7bff" stroke="#fff"/></symbol>
+  <symbol id="leon" viewBox="0 0 40 40"><circle cx="33.5" cy="20.0" r="6" fill="#e0622a"/><circle cx="31.7" cy="26.8" r="6" fill="#c9491c"/><circle cx="26.8" cy="31.7" r="6" fill="#e0622a"/><circle cx="20.0" cy="33.5" r="6" fill="#c9491c"/><circle cx="13.3" cy="31.7" r="6" fill="#e0622a"/><circle cx="8.3" cy="26.8" r="6" fill="#c9491c"/><circle cx="6.5" cy="20.0" r="6" fill="#e0622a"/><circle cx="8.3" cy="13.3" r="6" fill="#c9491c"/><circle cx="13.2" cy="8.3" r="6" fill="#e0622a"/><circle cx="20.0" cy="6.5" r="6" fill="#c9491c"/><circle cx="26.8" cy="8.3" r="6" fill="#e0622a"/><circle cx="31.7" cy="13.2" r="6" fill="#c9491c"/><circle cx="20" cy="20" r="13" fill="#ffc27a"/><circle cx="14.5" cy="17" r="2.5" fill="#fff"/><circle cx="14.5" cy="17.3" r="1.3" fill="#111"/><circle cx="25.5" cy="17" r="2.5" fill="#fff"/><circle cx="25.5" cy="17.3" r="1.3" fill="#111"/><path d="M11.0 12l6 2.500M29.0 12l-6 2.500" stroke="#3a1c0c" stroke-width="2.400" stroke-linecap="round"/><ellipse cx="20" cy="26" rx="7" ry="4.500" fill="#fff0dc"/><path d="M16.800 21.500h6.400L20 25z" fill="#5a2410"/><path d="M14.500 28q5.500 7 11 0z" fill="#7a2414"/><path d="M16 28.300l1.300 3 1.300-2.800M21.400 28.500l1.300 2.800 1.300-3" fill="#fff"/></symbol>
+  <symbol id="leonm" viewBox="0 0 40 40"><circle cx="33.5" cy="20.0" r="6" fill="#e0622a"/><circle cx="31.7" cy="26.8" r="6" fill="#c9491c"/><circle cx="26.8" cy="31.7" r="6" fill="#e0622a"/><circle cx="20.0" cy="33.5" r="6" fill="#c9491c"/><circle cx="13.3" cy="31.7" r="6" fill="#e0622a"/><circle cx="8.3" cy="26.8" r="6" fill="#c9491c"/><circle cx="6.5" cy="20.0" r="6" fill="#e0622a"/><circle cx="8.3" cy="13.3" r="6" fill="#c9491c"/><circle cx="13.2" cy="8.3" r="6" fill="#e0622a"/><circle cx="20.0" cy="6.5" r="6" fill="#c9491c"/><circle cx="26.8" cy="8.3" r="6" fill="#e0622a"/><circle cx="31.7" cy="13.2" r="6" fill="#c9491c"/><circle cx="20" cy="20" r="13" fill="#ffc27a"/><circle cx="14.5" cy="17" r="3.2" fill="#fff"/><circle cx="14.5" cy="17.3" r="1" fill="#111"/><circle cx="25.5" cy="17" r="3.2" fill="#fff"/><circle cx="25.5" cy="17.3" r="1" fill="#111"/><path d="M11.0 13l4-2.500M29.0 13l-4-2.500" stroke="#3a1c0c" stroke-width="2.200" stroke-linecap="round"/><ellipse cx="20" cy="26" rx="7" ry="4.500" fill="#fff0dc"/><path d="M16.800 21.500h6.400L20 25z" fill="#5a2410"/><ellipse cx="20" cy="30.500" rx="2.500" ry="2" fill="#7a2414"/><path d="M35 2q4.500 6 0 8.500-4.500-2.500 0-8.500z" fill="#2f7bff" stroke="#fff"/></symbol>
+  <symbol id="oso" viewBox="0 0 40 40"><circle cx="8.500" cy="8.500" r="5.500" fill="#5f3d28"/><circle cx="31.500" cy="8.500" r="5.500" fill="#5f3d28"/><circle cx="8.500" cy="9" r="2.800" fill="#c08a66"/><circle cx="31.500" cy="9" r="2.800" fill="#c08a66"/><ellipse cx="20" cy="20.500" rx="16" ry="15.500" fill="#7a5036"/><circle cx="14.5" cy="17" r="2.5" fill="#fff"/><circle cx="14.5" cy="17.3" r="1.3" fill="#111"/><circle cx="25.5" cy="17" r="2.5" fill="#fff"/><circle cx="25.5" cy="17.3" r="1.3" fill="#111"/><path d="M11.0 12l6 2.500M29.0 12l-6 2.500" stroke="#3a1c0c" stroke-width="2.400" stroke-linecap="round"/><ellipse cx="20" cy="27" rx="8" ry="6.500" fill="#d3a27c"/><ellipse cx="20" cy="23.500" rx="3.600" ry="2.500" fill="#22140c"/><path d="M14.500 29.500q5.500 6 11 0z" fill="#5a1c1c"/><path d="M16 29.800l1.200 2.600 1.300-2.200M21.500 30.200l1.300 2.200 1.200-2.600" fill="#fff"/></symbol>
+  <symbol id="osom" viewBox="0 0 40 40"><circle cx="8.500" cy="8.500" r="5.500" fill="#5f3d28"/><circle cx="31.500" cy="8.500" r="5.500" fill="#5f3d28"/><circle cx="8.500" cy="9" r="2.800" fill="#c08a66"/><circle cx="31.500" cy="9" r="2.800" fill="#c08a66"/><ellipse cx="20" cy="20.500" rx="16" ry="15.500" fill="#7a5036"/><circle cx="14.5" cy="17" r="3.2" fill="#fff"/><circle cx="14.5" cy="17.3" r="1" fill="#111"/><circle cx="25.5" cy="17" r="3.2" fill="#fff"/><circle cx="25.5" cy="17.3" r="1" fill="#111"/><path d="M11.0 13l4-2.500M29.0 13l-4-2.500" stroke="#3a1c0c" stroke-width="2.200" stroke-linecap="round"/><ellipse cx="20" cy="27" rx="8" ry="6.500" fill="#d3a27c"/><ellipse cx="20" cy="23.500" rx="3.600" ry="2.500" fill="#22140c"/><ellipse cx="20" cy="31.500" rx="2.300" ry="1.900" fill="#5a1c1c"/><path d="M35 2q4.500 6 0 8.500-4.500-2.500 0-8.500z" fill="#2f7bff" stroke="#fff"/></symbol>
+  <symbol id="david" viewBox="0 0 40 40"><ellipse cx="20" cy="37.500" rx="10" ry="2" fill="#14532f" opacity=".32"/><path d="M33 38V9q0-6-5-6-3.500 0-4 3" stroke="#8a5a30" stroke-width="2.200" fill="none" stroke-linecap="round"/><path d="M16.500 31v5.500M23.500 31v5.500" stroke="#c98d62" stroke-width="3.200" stroke-linecap="round"/><path d="M15 37h3.500M22.500 37H26" stroke="#5a3420" stroke-width="2" stroke-linecap="round"/><path d="M13 20q7-4 14 0l3 13q-10 3-20 0z" fill="#fff"/><path d="M13 20q3-2 5-2l6 15.500-14-.5z" fill="#e0246f"/><path d="M11.500 27q8.500 2.500 17 0" stroke="#8a5a30" stroke-width="2" fill="none"/><path d="M27 21l5.500 2" stroke="#c98d62" stroke-width="3" stroke-linecap="round"/><path d="M13 21l-5-6" stroke="#c98d62" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="11.500" r="7" fill="#d79d70"/><path d="M12.800 12q-1-8.500 7.200-8.500T27.200 12q-2-4-5-4.300Q16 9 12.800 12z" fill="#5a2d14"/><circle cx="17.500" cy="12" r="1.100" fill="#1b1b26"/><circle cx="22.500" cy="12" r="1.100" fill="#1b1b26"/><path d="M17 14.800q3 2.600 6 0" stroke="#7a2414" stroke-width="1.200" fill="none" stroke-linecap="round"/><path d="M13.500 8q6.500-2.500 13 0" stroke="#2f7bff" stroke-width="1.800" fill="none"/></symbol>
   <symbol id="campana" viewBox="0 0 40 40"><path d="M20 5v5" stroke="#14275e" stroke-width="4" stroke-linecap="round"/><path d="M9 29q4-4 4-11a7 7 0 0 1 14 0q0 7 4 11z" fill="#e0246f" stroke="#fff" stroke-width="2"/><circle cx="20" cy="32.500" r="3.500" fill="#14275e"/></symbol>
   <symbol id="manzana" viewBox="0 0 40 40"><path d="M20 13q-12-7-13 6 0 13 9 15 4-2 8 0 9-2 9-15-1-13-13-6z" fill="#d9263c"/><path d="M20 13q0-6 4-8" stroke="#5a3420" stroke-width="2.500" fill="none"/><path d="M22 9q6-5 9-1-4 5-9 1z" fill="#2f8f4e"/></symbol>
 </defs></svg>
 <main id="menu" class="v"><div>
   <a id="casa" href="./">← Todos los juegos</a>
-  <h1>La ovejita</h1>
-  <p>La ovejita se perdió en el jardín. Come todas las florecitas sin que te alcancen los lobos. Si tocas la campana del pastor, ellos huyen de ti. El primer jardín es chiquito y sin lobos.</p>
+  <div id="cab"><h1>La ovejita</h1><svg id="sal" viewBox="-3 -7 46 47" aria-hidden="true"><g></g></svg></div>
+  <p>Una ovejita de David anda en el jardín. Come todas las florecitas sin que te alcancen el lobo, el león ni el oso. Toca la campana y David vendrá a espantarlos. Basado en 1 Samuel 17:34-37.</p>
   <div class="rec" id="rec"></div>
   <button class="p" id="b1"></button>
   <button id="b2"></button>
@@ -54,8 +60,30 @@ const NIV=[[7,7,0,0],[7,9,1,.45],[11,9,1,.5],[11,11,1,.55],[11,11,2,.58],[11,13,
 const datosNivel=n=>g.jar?NIV[n-1]||[15,17,Math.min(4,3+(n>11?1:0)),Math.min(.94,.65+(n-8)*.03)]:[7,n%2?7:9,n<2?0:1,Math.min(.6,.4+n*.02)];
 const VEL=[.7,1,1.250];
 // Casillas por segundo de la ovejita: en jardín chico las casillas son grandes, por eso va más despacio
+// Quiénes salen en cada nivel. Como en la historia de David: lobo, león y oso
+const FIERAS=[[],['lobo'],['leon'],['oso'],['lobo','leon'],['leon','oso'],['lobo','oso'],['lobo','leon','oso']],NOMF={lobo:'El lobo',leon:'El león',oso:'El oso'};
+const fieras=n=>g.jar?(FIERAS[n-1]||['lobo','leon','oso',['leon','oso','lobo'][n%3]]):[['oso','lobo','leon'][(n-1)%3]];
 const paso=()=>({7:3,11:4.100,15:5.200})[W]*VEL[g.vel];
+// Voces de animales: un tono que sube y baja, pasa por un filtro (la "boca") y tiembla (vi: temblores por segundo)
+function voz(en,dur,tonos,tipo,boca,q,vol,vi,hondo){
+  const t=ac.currentTime+en,o=ac.createOscillator(),f=ac.createBiquadFilter(),v=ac.createGain(),l=ac.createOscillator(),p=ac.createGain(),tb=ac.createGain();
+  o.type=tipo;tonos.forEach(([k,h],i)=>i?o.frequency.linearRampToValueAtTime(h,t+k*dur):o.frequency.setValueAtTime(h,t));
+  f.type=q<1?'lowpass':'bandpass';f.frequency.value=boca;f.Q.value=q;
+  l.frequency.value=vi;p.gain.value=hondo;tb.gain.value=1-hondo;l.connect(p);p.connect(tb.gain);
+  v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(vol,t+Math.min(.12,dur*.2));v.gain.setValueAtTime(vol,t+dur*.65);v.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(f);f.connect(tb);tb.connect(v);v.connect(ac.destination);o.start(t);l.start(t);o.stop(t+dur+.05);l.stop(t+dur+.05);
+}
+function soplo(en,dur,boca,vol){
+  const n=Math.floor(ac.sampleRate*dur),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=boca;v.gain.value=vol;s.connect(f);f.connect(v);v.connect(ac.destination);s.start(ac.currentTime+en);
+}
+const be=(en,dur,h)=>{voz(en,dur,[[0,h*.86],[.15,h],[.7,h*.96],[1,h*.8]],'sawtooth',1150,2.200,.5,9.500,.42);voz(en,dur,[[0,h*.86],[.15,h],[1,h*.8]],'triangle',650,1.200,.22,9.500,.4)};
 Object.assign(SON,{
+  oveja:()=>{be(0,.62,440);be(.78,.95,470)},
+  beee:()=>be(0,.6,455),
+  lobo:()=>{voz(.15,2,[[0,300],[.22,640],[.6,610],[.8,560],[1,330]],'triangle',900,.7,.34,5.500,.1);voz(.15,2,[[0,302],[.22,646],[.6,614],[.8,565],[1,334]],'sawtooth',760,3,.16,5.500,.1)},
+  leon:()=>{voz(.1,1.250,[[0,95],[.25,150],[.6,120],[1,62]],'sawtooth',620,.8,.42,27,.45);voz(.1,1.250,[[0,140],[.25,215],[1,90]],'square',380,1.500,.2,31,.5);soplo(.1,1.200,900,.5)},
+  oso:()=>{for(const [a,d] of[[.1,.5],[.68,.85]]){voz(a,d,[[0,80],[.3,112],[1,52]],'sawtooth',420,.8,.5,19,.5);soplo(a,d,520,.55)}},
   come:k=>nota(k%2?520:440,0,.06,.09,'triangle'),
   campana:()=>[1319,1047,1319,1568].forEach((f,k)=>nota(f,k*.1,.4,.13)),
   huye:()=>{nota(300,0,.35,.15,'triangle',1200)},
@@ -101,22 +129,74 @@ function nivel(n,pts,vidas){
   $('tab').innerHTML=`<rect width="${W*C}" height="${H*C}" rx="6" fill="#14532f"/>`+muro.map((m,c)=>m?'':`<rect x="${c%W*C-.5}" y="${(c/W|0)*C-.5}" width="21" height="21" fill="#d8efbf"/>`).join('')
    +muro.map((m,c)=>m?`<rect x="${c%W*C+1}" y="${(c/W|0)*C+1}" width="18" height="16" rx="6" fill="#2f8f4e"/><circle cx="${c%W*C+6+c%5}" cy="${(c/W|0)*C+6}" r="2.500" fill="#4fb56d"/>`:'').join('')
    +(N[2]?`<ellipse cx="${CASA[0]*C+10}" cy="${CASA[1]*C+11}" rx="9" ry="7.500" fill="#5a4632"/>`:'')+`<g id="flo">`+[...J.flor].map(c=>`<g data-c="${c}"><circle cx="${c%W*C+10}" cy="${(c/W|0)*C+10}" r="3.400" fill="#e0246f"/><circle cx="${c%W*C+10}" cy="${(c/W|0)*C+10}" r="1.300" fill="#fff"/></g>`).join('')+[...J.camp].map(c=>P(c,'campana')).join('')+'</g>'
-   +`<g id="mz"></g><g id="act"></g><text id="listo" x="${W*C/2}" y="${(CASA[1]+2.500)*C}" style="font-size:${W*2}px"></text>`;
+   +`<g id="mz"></g><g id="dav" style="display:none"><use href="#david" width="32" height="32" x="-6" y="-13"/></g><g id="act"></g><text id="listo" x="${W*C/2}" y="${(CASA[1]+2.500)*C}" style="font-size:${W*2}px"></text>`;
   J.el={};$('flo').childNodes.forEach(e=>J.el[e.dataset.c]=e);
   coloca();
 }
 function coloca(){
   J.o={x:M,y:H-2,d:-1,q:-1,f:0,ql:0};J.miedo=0;J.fase=0;
   const n=J.lobos;
-  J.l=Array.from({length:n},(_,i)=>({i,x:CASA[0],y:CASA[1],d:-1,f:0,e:'casa',t:(W<15?3:1)+i*3}));
-  $('act').innerHTML=J.l.map(l=>`<use href="#lobo" width="24" height="24" x="-2" y="-2"/>`).join('')+'<use href="#oveja" width="25" height="25" x="-2.500" y="-3"/>';
-  J.a=[...$('act').children];J.esp=1.300;suena('inicio');$('listo').textContent='¿Lista?';datos();pinta();cor=true;ult=performance.now();
+  J.l=Array.from({length:n},(_,i)=>({i,k:fieras(J.n)[i],x:CASA[0],y:CASA[1],d:-1,f:0,e:'casa',t:(W<15?3:1)+i*3}));
+  $('act').innerHTML=J.l.map(l=>`<use href="#${l.k}" width="24" height="24" x="-2" y="-2"/>`).join('')+'<g><g transform="translate(-4.500 -7.500) scale(.725)"></g></g>';
+  J.a=[...$('act').children];J.ov=ovejaNueva(J.a[J.a.length-1].firstChild);J.ges='';J.gc=J.fel=0;J.esp=1.300;suena('inicio');$('listo').textContent='¿Lista?';datos();pinta();cor=true;ult=performance.now();
 }
 function datos(){$('nom').innerHTML=`Nivel ${J.n}<small><span role="img" aria-label="${J.vidas} oportunidades">${'♥'.repeat(J.vidas)+'♡'.repeat(3-J.vidas)}</span></small>`;$('pts').innerHTML=`${J.pts}<small>Récord: ${Math.max(g.rec,J.pts)}</small>`}
 const pos=a=>[a.x+(a.d<0?0:DX[a.d]*a.f),a.y+(a.d<0?0:DY[a.d]*a.f)];
+// La ovejita se dibuja por partes para poder moverla: de lado, de frente y de espaldas
+const oj=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><g class="on"><ellipse rx="2.500" ry="2.900" fill="#fff"/><g class="pu"><circle r="1.500" fill="#141018"/><circle cx="-.5" cy="-.6" r=".5" fill="#fff"/></g></g><path class="oc" d="M-2.200 0q2.200 1.800 4.400 0" stroke="#fff" stroke-width="1.100" fill="none" stroke-linecap="round"/><path class="of" d="M-2.300 1q2.300-3.600 4.600 0" stroke="#fff" stroke-width="1.300" fill="none" stroke-linecap="round"/><g class="os"><ellipse rx="3.200" ry="3.700" fill="#fff"/><circle r=".9" fill="#141018"/></g><path class="ox" d="M-1.800-1.800l3.600 3.600M1.800-1.800l-3.600 3.600" stroke="#fff" stroke-width="1.300" stroke-linecap="round"/></g>`,
+ bo=(x,y)=>`<g transform="translate(${x} ${y})"><path class="bn" d="M-2 0q2 1.700 4 0" stroke="#f3b6c4" stroke-width="1.200" fill="none" stroke-linecap="round"/><ellipse class="ba" cy=".7" rx="2.200" ry="2" fill="#c43d63"/><path class="bs" d="M-2.200 1.200q1.100-1.600 2.200 0t2.200 0" stroke="#f3b6c4" stroke-width="1.200" fill="none" stroke-linecap="round"/></g>`,
+ pata=(c,x,y,h,f)=>`<g class="${c}"><path d="M${x} ${y}v${h-1.500}" stroke="${f}" stroke-width="3.400" stroke-linecap="round"/><path d="M${x-.9} ${y+h}h2.200" stroke="#241a12" stroke-width="2.400" stroke-linecap="round"/></g>`,
+ lana=l=>l.map(([x,y,q])=>`<circle cx="${x}" cy="${y}" r="${q+.9}" fill="#8593b3"/>`).join('')+l.map(([x,y,q])=>`<circle cx="${x}" cy="${y}" r="${q}" fill="#dbe4f4"/>`).join('')+l.map(([x,y,q])=>`<circle cx="${x-.5}" cy="${y-1}" r="${q-.9}" fill="#fff"/>`).join(''),
+ rizo=d=>`<path d="${d}" stroke="#c3cfe6" stroke-width="1.100" fill="none" stroke-linecap="round"/>`;
+const OVEJA=`<ellipse class="so" cx="20" cy="36.500" rx="12" ry="2.300" fill="#14532f" opacity=".32"/><g class="to">
+ <g class="vl">${pata('p1',13.500,26,8.500,'#5d4b3a')}${pata('p2',25.500,26,8.500,'#5d4b3a')}<g class="cu"><g class="co"><circle cx="5" cy="19" r="3.900" fill="#8593b3"/><circle cx="4.800" cy="18.700" r="3" fill="#fff"/></g>${lana([[11,17,6],[18,14,6.500],[25,16,6],[27,22,5.500],[20,25,6],[12,24,6],[19,20,8]])}${rizo('M12 16q2-2.500 4 0t4 0M15 22q2-2.500 4 0t4 0')}</g>${pata('p3',11,27,8.500,'#7a6450')}${pata('p4',23,27,8.500,'#7a6450')}<g class="ca"><ellipse cx="31" cy="16" rx="6" ry="7.200" fill="#4a3b2d" transform="rotate(-18 31 16)"/><ellipse cx="34" cy="19.500" rx="4.200" ry="3.700" fill="#66523f"/><circle cx="36.300" cy="18" r=".8" fill="#1d140d"/><ellipse class="or" cx="25.500" cy="14.500" rx="4.600" ry="2.300" fill="#33291f"/>${oj(32,14,.95)}${bo(34,21)}${lana([[27,9,3.200],[31,7.800,3.400]])}</g></g>
+ <g class="vf">${pata('p1',14.500,28,7.500,'#5d4b3a')}${pata('p2',25.500,28,7.500,'#5d4b3a')}<g class="cu">${lana([[11,23,6],[29,23,6],[12,15,6],[28,15,6],[20,11,6.500],[15,28,5.500],[25,28,5.500],[20,20,10]])}</g><g class="ca"><ellipse class="or" cx="10.500" cy="18" rx="4.600" ry="2.500" fill="#33291f"/><ellipse class="or2" cx="29.500" cy="18" rx="4.600" ry="2.500" fill="#33291f"/><ellipse cx="20" cy="20.500" rx="7.600" ry="8.600" fill="#4a3b2d"/><ellipse cx="20" cy="25" rx="5" ry="3.900" fill="#66523f"/><circle cx="18.600" cy="23.500" r=".7" fill="#1d140d"/><circle cx="21.400" cy="23.500" r=".7" fill="#1d140d"/>${oj(16.700,18)}${oj(23.300,18)}${bo(20,26)}${lana([[16.500,11.500,3.200],[23.500,11.500,3.200],[20,10,3.600]])}</g></g>
+ <g class="vb">${pata('p1',14.500,28,7.500,'#5d4b3a')}${pata('p2',25.500,28,7.500,'#5d4b3a')}<g class="ca"><ellipse class="or" cx="10.500" cy="11" rx="4.600" ry="2.400" fill="#33291f"/><ellipse class="or2" cx="29.500" cy="11" rx="4.600" ry="2.400" fill="#33291f"/>${lana([[16,9,4.500],[24,9,4.500],[20,7.500,4.500]])}</g><g class="cu">${lana([[11,23,6],[29,23,6],[12,16,6],[28,16,6],[15,28,5.500],[25,28,5.500],[20,20,10]])}${rizo('M13 18q2-2.500 4 0t4 0 4 0M15 13q2-2.500 4 0t4 0')}<g class="co"><circle cx="20" cy="25" r="4.200" fill="#8593b3"/><circle cx="19.800" cy="24.600" r="3.300" fill="#fff"/></g></g></g>
+ </g><path class="su" d="M35 3q3.500 5 0 6.500-3.500-1.500 0-6.500z" fill="#2f7bff" stroke="#fff" stroke-width=".7"/><g class="mi" fill="#e0246f"><circle cx="0" cy="0" r="1.200"/><circle cx="3" cy="1" r=".9"/><circle cx="-3" cy="1.500" r="1"/></g><path class="he" d="M0 3q-5-3-3-6 2-2 3 .5 1-2.500 3-.5 2 3-3 6z" fill="#e0246f" stroke="#fff" stroke-width=".6"/><g class="es" fill="#fff" stroke="#14275e" stroke-width=".5">${[0,1,2].map(()=>'<path d="M0-3l.9 2 2.100.2-1.600 1.400.5 2.100L0 1.600l-1.900 1.100.5-2.100L-3-.8l2.100-.2z"/>').join('')}</g>`;
+function ovejaNueva(el){el.innerHTML=OVEJA;const p={};for(const c of'so to vl vf vb cu ca co or or2 p1 p2 p3 p4 on oc of os ox pu bn ba bs su mi he es'.split(' '))p[c]=[...el.querySelectorAll('.'+c)];return{p,v:2,f:1,fase:0,q:0,g:'',t:0}}
+const tr=(l,v)=>l.forEach(e=>e.setAttribute('transform',v)),ve=(l,v)=>l.forEach(e=>e.style.display=v?'':'none');
+// o: la ovejita. dir: hacia dónde va (-1 quieta). gesto: '', come, feliz, susto, fiesta, golpe. vel: pasos por segundo
+function anima(o,dt,dir,gesto,vel=3){
+  const p=o.p,S=Math.sin,an=dir>=0&&gesto!=='golpe'&&gesto!=='fiesta';
+  o.t+=dt;if(gesto!==o.g){o.g=gesto;o.gt=0}o.gt=(o.gt||0)+dt;
+  if(an){o.q=0;o.fase+=dt*vel*3.600;if(dir===1||dir===3){o.v=1;o.m=dir===1?1:-1}else o.v=dir===2?2:0}else o.q+=dt;
+  // Quieta un rato: voltea al frente, mira a los lados y mueve la colita
+  if(!an&&(o.q>.7||gesto==='golpe'||gesto==='fiesta'))o.v=2;
+  o.f+=((o.v===1?(o.m||1):1)-o.f)*Math.min(1,dt*16);if(o.v!==1)o.f=1;
+  ve(p.vl,o.v===1);ve(p.vf,o.v===2);ve(p.vb,o.v===0);
+  const a=an?S(o.fase):0,br=an?Math.abs(S(o.fase))*1.500:0,re=an?0:S(o.t*2.600);
+  let y=-br,x=0,gi=an?S(o.fase)*(o.v===1?2:4):0,sx=1+(an?Math.abs(a)*.035:re*.018),sy=1-(an?Math.abs(a)*.03:re*.022);
+  if(gesto==='fiesta'){const s=Math.abs(S(o.gt*6.500));y=-s*9;gi=S(o.gt*6.500)*9;sy=1+(s-.35)*.12;sx=1-(s-.35)*.1}
+  if(gesto==='golpe'){const k=Math.min(1,o.gt*3.500);y=-S(k*Math.PI)*7+k*2;gi=S(o.gt*9)*7*k;sy=1-k*.1;sx=1+k*.08}
+  if(gesto==='feliz'&&!an)y=-Math.abs(S(o.t*7))*3;
+  if(gesto==='susto')x=S(o.t*48)*.55;
+  tr(p.to,`translate(${(20+x).toFixed(2)} ${(35+y).toFixed(2)}) rotate(${gi.toFixed(1)}) scale(${(sx*o.f).toFixed(3)} ${sy.toFixed(3)}) translate(-20 -35)`);
+  tr(p.so,`translate(20 0) scale(${(1+y*.04).toFixed(2)} 1) translate(-20 0)`);
+  // Patitas
+  if(o.v===1){const w=a*27;tr(p.p1,`rotate(${w} 13.500 26)`);tr(p.p2,`rotate(${-w} 25.500 26)`);tr(p.p3,`rotate(${-w} 11 27)`);tr(p.p4,`rotate(${w} 23 27)`)}
+  else{tr(p.p1,`translate(0 ${-Math.max(0,a)*3.200})`);tr(p.p2,`translate(0 ${-Math.max(0,-a)*3.200})`)}
+  // Cabeza, orejas y cola
+  const co=gesto==='come',lado=!an&&o.q>1?S(o.t*1.300)*9:0,or=gesto==='susto'?-24:gesto==='golpe'?26:gesto==='feliz'?S(o.t*14)*14-6:S(o.fase*2)*7+(o.t%3.700<.25?-18:0);
+  tr(p.ca,o.v===1?`rotate(${(co?7+S(o.t*26)*5:a*3)} 25 17)`:`translate(0 ${co?.8+S(o.t*26)*.9:0}) rotate(${lado} 20 26)`);
+  p.or.forEach((e,i)=>e.setAttribute('transform',i===0?`rotate(${20-or} 28 14.500)`:i===1?`rotate(${or-14} 14.500 18)`:`rotate(${or-14} 14.500 11)`));
+  p.or2.forEach((e,i)=>e.setAttribute('transform',i===0?`rotate(${14-or} 25.500 18)`:`rotate(${14-or} 25.500 11)`));
+  p.co.forEach((e,i)=>e.setAttribute('transform',i===0?`rotate(${S(o.t*(gesto==='feliz'?26:12))*13} 9 19)`:`translate(${S(o.t*(gesto==='feliz'?26:12))*1.500} 0)`));
+  // Cara
+  const cie=o.t%2.900<.13,ex=gesto==='golpe'?'ox':gesto==='susto'?'os':gesto==='feliz'||gesto==='fiesta'?'of':cie?'oc':'on';
+  for(const k of['on','oc','of','os','ox'])ve(p[k],k===ex);
+  const bk=co?S(o.t*26)>0?'ba':'bn':gesto==='fiesta'||gesto==='feliz'?'ba':gesto==='susto'||gesto==='golpe'?'bs':'bn';for(const k of['bn','ba','bs'])ve(p[k],k===bk);
+  tr(p.pu,`translate(${o.v===1?.7:(S(o.t*1.300)*(o.q>1?1:0)).toFixed(2)} ${o.v===2&&an?.6:0})`);
+  // Adornos: gotita de susto, migajas, corazón y estrellitas
+  ve(p.su,gesto==='susto');tr(p.su,`translate(0 ${(o.t*9%4).toFixed(1)})`);
+  const bx=o.v===1?20+15*o.f:20,m=Math.min(1,o.gt*3.500);ve(p.mi,co&&o.v!==0);tr(p.mi,`translate(${bx.toFixed(1)} ${(25+m*7).toFixed(1)}) scale(${(1+m*.7).toFixed(2)})`);
+  const h=o.gt%1;ve(p.he,gesto==='fiesta'||(gesto==='feliz'&&o.gt<1));tr(p.he,`translate(${32+S(h*6)*1.500} ${(7-h*8).toFixed(1)}) scale(${(.7+h*.5).toFixed(2)})`);
+  ve(p.es,gesto==='golpe');p.es.forEach(e=>[...e.children].forEach((c,i)=>{const w=o.gt*5+i*2.094;c.setAttribute('transform',`translate(${(20+Math.cos(w)*13).toFixed(1)} ${(5+S(w)*3.500).toFixed(1)})`)}));
+}
+const cerca=()=>J.miedo<=0&&J.l.some(l=>{const [a,b]=pos(l),[c,e]=pos(J.o);return l.e==='anda'&&Math.abs(a-c)+Math.abs(b-e)<3.500});
+const gestoDe=()=>J.ges||(J.fel>0?'feliz':cerca()?'susto':J.gc>0?'come':'');
 function pinta(){
-  [...J.l,J.o].forEach((a,i)=>{const [x,y]=pos(a),e=J.a[i];e.setAttribute('transform',`translate(${(x*C).toFixed(2)} ${(y*C).toFixed(2)})`);
-    if(a!==J.o){const h=a.e==='huye'||(J.miedo>0&&a.e==='anda')?'#lobom':'#lobo';if(a.h!==h){e.setAttribute('href',h);a.h=h}e.setAttribute('opacity',a.e==='huye'?.5:J.miedo>0&&J.miedo<2&&a.e==='anda'&&J.t*6%2<1?.55:1)}});
+  [...J.l,J.o].forEach((a,i)=>{const [x,y]=pos(a),e=J.a[i];e.setAttribute('transform',`translate(${(x*C).toFixed(2)} ${(y*C).toFixed(2)})`+(a===J.o?'':` rotate(${(Math.sin(J.t*(a.e==='anda'?11:3)+i*2)*(a.e==='casa'?2:6)).toFixed(1)} 10 12)`));
+    if(a!==J.o){const h=a.e==='huye'||(J.miedo>0&&a.e==='anda')?`#${a.k}m`:'#'+a.k;if(a.h!==h){e.setAttribute('href',h);a.h=h}e.setAttribute('opacity',a.e==='huye'?.5:J.miedo>0&&J.miedo<2&&a.e==='anda'&&J.t*6%2<1?.55:1)}});
 }
 function mueve(a,dist,elige,llega){
   for(let k=0;dist>1e-6&&k<9;k++){
@@ -129,10 +209,10 @@ function mueve(a,dist,elige,llega){
 function eligeO(o){const rec=o.d>=0&&libre(o.x,o.y,o.d);if(o.q>=0&&libre(o.x,o.y,o.q)&&(!rec||o.ql>0||apr===o.q))return o.q;return rec?o.d:-1}
 function llegaO(o){
   const c=o.y*W+o.x;
-  if(J.flor.delete(c)){J.el[c].remove();J.pts+=10;J.com++;suena('come',J.com);datos();
+  if(J.flor.delete(c)){J.el[c].remove();J.pts+=10;J.com++;J.gc=.38;suena('come',J.com);datos();
     if(J.com===Math.floor(J.tot/2)){J.man=9;$('mz').innerHTML=`<use href="#manzana" x="${CASA[0]*C}" y="0" width="20" height="20"/>`;J.mc=lugarM();suena('sale')}}
-  if(J.camp.delete(c)){J.el[c].remove();J.pts+=50;J.racha=0;J.miedo=Math.max(3,8-J.n*.4);J.l.forEach(l=>{if(l.e==='anda')voltea(l)});suena('campana');datos()}
-  if(J.man>0&&c===J.mc){J.man=0;$('mz').innerHTML='';J.pts+=300;suena('fruta');datos()}
+  if(J.camp.delete(c)){J.el[c].remove();J.pts+=50;J.racha=0;J.miedo=Math.max(3,8-J.n*.4);J.l.forEach(l=>{if(l.e==='anda')voltea(l)});J.fel=1.600;suena('campana');datos()}
+  if(J.man>0&&c===J.mc){J.man=0;$('mz').innerHTML='';J.pts+=300;J.fel=1.200;suena('fruta');datos()}
 }
 // La manzana sale en la casilla libre más cercana al centro de abajo
 function lugarM(){let b=0,m=99;for(let c=0;c<W*H;c++)if(!muro[c]){const v=Math.abs(c%W-M)+Math.abs((c/W|0)-CASA[1]-3);if(v<m){m=v;b=c}}const u=$('mz').firstChild;u.setAttribute('x',b%W*C);u.setAttribute('y',(b/W|0)*C);return b}
@@ -165,27 +245,36 @@ function avanza(dt){
     if(l.e==='casa')continue;
     const [a,b]=pos(o),[c,e]=pos(l);
     if(l.e==='anda'&&Math.hypot(a-c,b-e)<.62){
-      if(J.miedo>0){l.e='huye';if(l.f>0)voltea(l);J.racha++;J.pts+=200*J.racha;suena('huye');datos()}
-      else return alcanza();
+      if(J.miedo>0){l.e='huye';if(l.f>0)voltea(l);J.racha++;J.pts+=200*J.racha;J.fel=.9;suena('huye');datos()}
+      else return alcanza(l.k);
     }
   }
-  // Avisos: latido si un lobo está cerca y tic cuando a los lobos se les pasa el susto
+  // Avisos: latido si una fiera está cerca y tic cuando se les pasa el susto
   J.son=(J.son||0)-dt;
   if(J.son<=0){if(J.miedo>0&&J.miedo<2){suena('acaba');J.son=.33}
-    else if(J.miedo<=0&&J.l.some(l=>{const [a,b]=pos(l),[c,e]=pos(o);return l.e==='anda'&&Math.abs(a-c)+Math.abs(b-e)<3.500})){suena('cerca');J.son=.62}}
+    else if(cerca()){suena('cerca');J.son=.62}}
   if(!J.flor.size&&!J.camp.size)completa();
 }
 function record(){const n=J.pts>g.rec;if(n)g.rec=J.pts;graba('ovejita',g);return n}
-function alcanza(){
-  J.vidas--;suena('atrapa');cor=false;datos();const mi=J;
+function alcanza(k){
+  J.vidas--;suena('atrapa');suena(k);cor=false;J.ges='golpe';datos();const mi=J;
   setTimeout(()=>{if(J!==mi)return;if(mi.vidas>0)return coloca();
-    const n=record();suena('pierde');aviso('Los lobos ganaron esta vez',`${mi.pts} puntos en el nivel ${mi.n}.`+(n?' ¡Nuevo récord!':''),[['Intentar este nivel otra vez',()=>nivel(mi.n,0,3)],['Volver al menú',menu]])},900);
+    const n=record();suena('pierde');aviso(NOMF[k]+' ganó esta vez',`${mi.pts} puntos en el nivel ${mi.n}.`+(n?' ¡Nuevo récord!':''),[['Intentar este nivel otra vez',()=>nivel(mi.n,0,3)],['Volver al menú',menu]])},J.vidas>0?1500:2300);
 }
 function completa(){
-  cor=false;suena('gana');J.pts+=J.vidas*100;g.niv=Math.max(g.niv,J.n+1);const n=record(),mi=J;datos();
-  setTimeout(()=>{if(J!==mi)return;if(n)suena('record');aviso('¡De vuelta con su pastor!',`Terminaste el nivel ${mi.n} con ${mi.pts} puntos.`+(n?' ¡Nuevo récord!':''),[['Siguiente nivel',()=>nivel(mi.n+1,mi.pts,mi.vidas)],['Volver al menú',menu]])},900);
+  cor=false;J.ges='fiesta';suena('oveja');setTimeout(()=>suena('gana'),1000);J.pts+=J.vidas*100;g.niv=Math.max(g.niv,J.n+1);const n=record(),mi=J;datos();
+  setTimeout(()=>{if(J!==mi)return;if(n)suena('record');aviso('¡De vuelta con David!',`Terminaste el nivel ${mi.n} con ${mi.pts} puntos.`+(n?' ¡Nuevo récord!':''),[['Siguiente nivel',()=>nivel(mi.n+1,mi.pts,mi.vidas)],['Volver al menú',menu]])},2300);
 }
-function cuadro(a){const dt=Math.min(.05,(a-ult)/1000);ult=a;if(cor&&J){avanza(dt);if(J)pinta()}requestAnimationFrame(cuadro)}
+let ua=0,sal=null;
+function cuadro(a){
+  const dt=Math.min(.05,(a-ult)/1000);ult=a;if(cor&&J){avanza(dt);if(J)pinta()}
+  if(J&&(cor||J.ges)){const v=J.miedo>0||J.ges==='fiesta';if(v!==J.dv){J.dv=v;$('dav').style.display=v?'':'none';if(v){const [x,y]=pos(J.o);J.dp=[(x+(J.ges?(x>M?-1.050:1.050):0))*C,y*C]}}if(v)$('dav').setAttribute('transform',`translate(${J.dp[0].toFixed(1)} ${J.dp[1].toFixed(1)}) rotate(${(Math.sin(a/110)*5).toFixed(1)} 10 18)`)}
+  // La ovejita también se mueve al festejar o cuando la alcanzan, aunque el juego esté detenido
+  const d2=Math.min(.05,(a-ua)/1000);ua=a;
+  if(J&&(cor||J.ges)&&$('aviso').hidden){if(cor){J.gc-=dt;J.fel-=dt}anima(J.ov,d2,J.esp>0?-1:J.o.d,gestoDe(),paso())}
+  else if(!J&&sal){const t=a/1000%9;anima(sal,d2,t<2.500?1:t<5?3:-1,t>6.500&&t<8?'feliz':'',2.200)}
+  requestAnimationFrame(cuadro);
+}
 requestAnimationFrame(cuadro);
 function pausa(){if(!cor||!J)return;cor=false;aviso('En pausa','',[['Continuar',()=>{cierra();cor=true;ult=performance.now()}],botonSon(),['Volver al menú',()=>{record();menu()}]])}
 let apr=-1;
@@ -223,7 +312,8 @@ $('pausa').onclick=pausa;$('todos').onclick=()=>{if(!cor)return;pausa();$('at').
 $('jar').onclick=e=>{const b=e.target.closest('button');if(b){g.jar=+b.dataset.v;graba('ovejita',g);menu()}};
 $('vel').onclick=e=>{const b=e.target.closest('button');if(b){g.vel=+b.dataset.v;graba('ovejita',g);menu()}};
 $('son').onclick=()=>{cambiaSon();menu()};
-menu();
+sal=ovejaNueva($('sal').firstChild);menu();
+$('sal').onclick=()=>suena('beee');
 </script>
 </body>
 </html>
