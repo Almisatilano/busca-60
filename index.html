@@ -41,7 +41,7 @@ text{font-weight:800;text-anchor:middle;dominant-baseline:central;fill:#14275e}
 <script>
 {
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return{}}};
-const num=lee('busca60'),sud=lee('sudoku'),car=lee('carcel'),cel=lee('celda'),ove=lee('ovejita'),llu=lee('lluvia'),que=lee('quehabia');
+const num=lee('busca60'),sud=lee('sudoku'),car=lee('carcel'),cel=lee('celda'),ove=lee('ovejita'),llu=lee('lluvia'),que=lee('quehabia'),abc=lee('abc');
 const celda=Object.values(cel.e||{}).reduce((a,b)=>a+b,0);
 const bote=Object.values(car.e||{}).reduce((a,b)=>a+b,0);
 const est=Object.values(num.e||{}).reduce((a,b)=>a+b,0),gan=Object.values(sud.n||{}).reduce((a,b)=>a+b,0);
@@ -69,7 +69,10 @@ const JUEGOS=[
   s:`<rect width="112" height="112" fill="#a9d6ff"/><path d="M0 92q14-9 28 0t28 0 28 0 28 0v20H0z" fill="#1746a8"/><path d="M40 6c8 17 27 27 27 43a27 26 0 0 1-54 0c0-16 19-26 27-43z" fill="#2a63dc" stroke="#fff" stroke-width="3"/><path d="M88 30c4 9 14 14 14 23a14 14 0 0 1-28 0c0-9 10-14 14-23z" fill="#ff5fa2" stroke="#fff" stroke-width="2.500"/><text x="40" y="51" font-size="20" style="fill:#fff">2+3</text>`},
  {t:'¿Qué había?',d:'Mira las cosas del mar, se cierra el telón y recuerda cuáles eran.',u:'recuerda.html',
   e:que.rec?`Récord: ${que.rec} puntos`:'De 4 objetos en adelante',
-  s:`<rect width="112" height="112" fill="#fff"/><path d="M0 0h30v112H0zM82 0h30v112H82z" fill="#c91f63"/><path d="M8 0v112M22 0v112M90 0v112M104 0v112" stroke="#ff5fa2" stroke-width="5"/><path d="M0 0h112v14q-14 9-28 0-14 9-28 0-14 9-28 0-14 9-28 0z" fill="#a3144c"/><text x="56" y="66" font-size="58">?</text>`}
+  s:`<rect width="112" height="112" fill="#fff"/><path d="M0 0h30v112H0zM82 0h30v112H82z" fill="#c91f63"/><path d="M8 0v112M22 0v112M90 0v112M104 0v112" stroke="#ff5fa2" stroke-width="5"/><path d="M0 0h112v14q-14 9-28 0-14 9-28 0-14 9-28 0-14 9-28 0z" fill="#a3144c"/><text x="56" y="66" font-size="58">?</text>`},
+ {t:'Rompecabezas ABC',d:'Arma un animal por cada letra: A de abeja, B de ballena…',u:'abc.html',
+  e:Object.keys(abc.h||{}).length?`${Object.keys(abc.h).length} de 27 letras`:'Desde 4 piezas, para los más chiquitos',
+  s:`<rect width="112" height="112" fill="#9fd8ff"/><path d="M56 0h56v56H94a9 9 0 1 0-18 0H56z" fill="#ff5fa2"/><path d="M0 56h18a9 9 0 1 1 18 0h20v56H0z" fill="#2fb36a"/><path d="M56 56h20a9 9 0 1 1 18 0h18v56H56z" fill="#fff"/><path d="M56 0v112M0 56h18a9 9 0 1 1 18 0h40a9 9 0 1 1 18 0h18" fill="none" stroke="#14275e" stroke-width="3"/><text x="28" y="29" font-size="34">A</text><text x="84" y="26" font-size="34" style="fill:#fff">B</text><text x="28" y="88" font-size="34" style="fill:#fff">C</text><text x="84" y="88" font-size="34">Ñ</text>`}
 ];
 document.getElementById('lista').innerHTML=JUEGOS.map(j=>`<a href="${j.u}"><svg viewBox="0 0 112 112" aria-hidden="true">${j.s}</svg><div><h2>${j.t}</h2><span>${j.d}</span><b>${j.e}</b></div></a>`).join('');
 // Al elegir juego suena una entrada corta y luego abre
