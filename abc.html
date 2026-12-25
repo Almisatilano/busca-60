@@ -27,6 +27,9 @@
 #fin b{font-size:clamp(28px,9vw,40px);line-height:1.1}
 #fin>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #fin .p{grid-column:1/-1;min-height:58px;font-size:20px}
+#nom.la{font-size:17px}
+@media(max-width:360px){#nom{font-size:17px;overflow-wrap:anywhere}#nom.la{font-size:14px}#nom small{font-size:13px}#top{gap:6px}}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #letras{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
 #letras button{background:#fff;color:var(--noche);padding:4px;min-height:84px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:22px;line-height:1}
 #letras svg{width:42px;height:42px}
@@ -42,21 +45,23 @@
   <p>Un animal para cada letra. Arrastra las piezas a su lugar y escucha cómo se llama. Cada 4 rompecabezas salen más piezas.</p>
   <button class="p" id="b1"></button>
   <div class="op"><span>Piezas</span><div id="aut"><button data-v="0">Siempre 4</button><button data-v="1">Va creciendo</button></div></div>
-  <button id="son"></button>
+  <div class="dos"><button id="mus"></button><button id="son"></button></div>
   <span>O elige una letra</span>
   <div id="letras"></div>
 </div></main>
 <main id="juego" class="v" hidden>
-  <div id="top"><div class="izq"><button id="todos" class="ic" aria-label="Todos los juegos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L12 4l9 7.500M6 10v10h4.500v-6h3v6H18V10" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="abc">ABC</button></div><div id="nom"></div><button id="oye" class="ic" aria-label="Escuchar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500z" fill="currentColor"/><path d="M16 9q2.500 3 0 6M18.500 6.500q5 5.500 0 11" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button></div>
+  <div id="top"><div class="izq"><button id="todos" class="ic" aria-label="Todos los juegos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L12 4l9 7.500M6 10v10h4.500v-6h3v6H18V10" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="abc">ABC</button></div><div id="nom"></div><div class="izq"><button id="mu2" class="ic" aria-label="Música"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round"/><ellipse cx="6.500" cy="18" rx="3" ry="2.400" fill="currentColor"/><ellipse cx="16.500" cy="16" rx="3" ry="2.400" fill="currentColor"/></svg></button><button id="oye" class="ic" aria-label="Escuchar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500z" fill="currentColor"/><path d="M16 9q2.500 3 0 6M18.500 6.500q5 5.500 0 11" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button></div></div>
   <div id="mesa"><div id="base"></div><div id="fin" hidden></div></div>
 </main>
 <script src="comun.js"></script>
 <script>
-const g=lee('abc',{h:{},u:0,aut:1});
+const g=lee('abc',{h:{},u:0,aut:1,mus:1});
 Object.assign(SON,{
   toma:()=>nota(520,0,.06,.1,'triangle',620),
-  pega:k=>{const f=523*2**([0,2,4,5,7,9,11,12][k%8]/12);nota(f,0,.18,.2,'triangle');nota(180,0,.05,.16,'square')},
-  noes:()=>nota(330,0,.2,.12,'sine',240)
+  // Embona: clic de la pieza y campanitas que suben; cada acierto suena un poco más agudo
+  pega:k=>{const f=523*2**([0,2,4,5,7,9,11,12][(k-1)%8]/12);nota(210,0,.05,.2,'square',120);nota(f,.04,.16,.24,'triangle');nota(f*1.260,.13,.16,.24,'triangle');nota(f*1.500,.22,.38,.26,'triangle');nota(f*3,.22,.3,.07)},
+  // No es ahí: un "boing" que baja, claro pero sin regañar
+  noes:()=>{nota(340,0,.2,.26,'triangle',190);nota(255,.19,.32,.26,'triangle',120);nota(128,.19,.28,.12,'square',70)}
 });
 // Ayudas para dibujar en un cuadro de 100 × 100. par: repite del otro lado, como espejo
 const e=(x,y,a,b,f,m='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${m}/>`,
@@ -107,10 +112,34 @@ function lamina(a){
   <text x="16" y="98" font-size="${L==='Ñ'?84:94}" font-weight="800" fill="#14275e">${L}<tspan font-size="66" dx="4" fill="#d11f6a">${L.toLowerCase()}</tspan></text><g transform="translate(47 100) scale(2.060)">${a[5]}</g>
   <rect x="10" y="334" width="280" height="56" rx="16" fill="#fff"/><text x="150" y="${362+t*.34}" font-size="${t.toFixed(1)}" font-weight="800" text-anchor="middle" fill="#14275e"><tspan fill="#d11f6a">${n[0]}</tspan>${n.slice(1)}</text>`;
 }
+// Música de fondo: melodía propia, como de cajita musical. Cada nota: tono (0 es do) y duración en tiempos; null es silencio
+const MEL=[[[4,1],[7,1],[12,2]],[[11,1],[9,1],[7,2]],[[9,1],[12,1],[9,1],[5,1]],[[7,3],[null,1]],[[4,1],[7,1],[12,1],[14,1]],[[16,2],[12,2]],[[14,1],[11,1],[7,1],[11,1]],[[12,3],[null,1]],
+ [[9,1],[9,1],[12,2]],[[7,1],[4,1],[7,2]],[[5,1],[7,1],[9,1],[5,1]],[[7,2],[2,2]],[[9,1],[12,1],[14,1],[12,1]],[[7,2],[12,2]],[[11,1],[9,1],[7,1],[2,1]],[[0,3],[null,1]]],
+ ACO=[[0,4,7],[0,4,7],[5,9,12],[0,4,7],[0,4,7],[-3,0,4],[-5,-1,2],[0,4,7],[5,9,12],[0,4,7],[2,5,9],[-5,-1,2],[5,9,12],[0,4,7],[-5,-1,2],[0,4,7]],TI=.62;
+let mg=null,mt=0,mc=0;
+const cajita=(f,t,d,v)=>{for(const [k,w] of[[1,v],[3,v*.16]]){const o=ac.createOscillator(),q=ac.createGain();o.type=k===1?'triangle':'sine';o.frequency.value=f*k;q.gain.setValueAtTime(.0001,t);q.gain.linearRampToValueAtTime(w,t+.015);q.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(q);q.connect(mg);o.start(t);o.stop(t+d+.03)}};
+const suenaMus=()=>son&&g.mus&&J&&!document.hidden&&$('aviso').hidden;
+function musica(){
+  if(!suenaMus()){if(mg){try{mg.gain.cancelScheduledValues(0);mg.gain.value=0}catch(e){}mg=null}return}
+  if(!ac||ac.state!=='running')return;
+  if(!mg||mg.context!==ac){mg=ac.createGain();mg.gain.value=1;mg.connect(ac.destination);mt=ac.currentTime+.25}
+  // Programa un compás antes de que haga falta, para que no se corte
+  while(mt<ac.currentTime+.9){
+    const H=t=>261.630*2**(t/12),c=mc%16;let t=mt;
+    for(const [n,d] of MEL[c]){if(n!==null)cajita(H(n+(mc%32>=16&&c<8?12:0)),t,d*TI*1.300,mc%32>=16&&c<8?.05:.075);t+=d*TI}
+    const [x,y,z]=ACO[c];[x-12,y,z,y].forEach((n,k)=>cajita(H(n-(k?12:0)),mt+k*TI,TI*1.400,k?.026:.045));
+    mt+=4*TI;mc++;
+  }
+}
+setInterval(musica,200);
+// Baja la música mientras habla o festeja
+function baja(seg){if(mg&&ac)try{const n=ac.currentTime,q=mg.gain;q.cancelScheduledValues(n);q.setTargetAtTime(.18,n,.08);q.setTargetAtTime(1,n+seg,.4)}catch(e){}}
+const cambiaMus=()=>{g.mus=g.mus?0:1;graba('abc',g);verMus();musica()};
+function verMus(){$('mus').textContent=g.mus?'Música: activada':'Música: apagada';$('mu2').setAttribute('aria-pressed',!!g.mus);$('mu2').style.opacity=g.mus?1:.45}
 // Voz del teléfono: "A de abeja"
 function habla(x){
   if(!son||!window.speechSynthesis)return;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='es-MX';u.rate=.8;u.pitch=1.100;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='es-MX';u.rate=.8;u.pitch=1.100;baja(2.600);
     const v=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));u.voice=v.find(v=>/MX/i.test(v.lang))||v.find(v=>/US|419/i.test(v.lang))||v[0]||null;speechSynthesis.speak(u)}catch(e){}
 }
 const frase=a=>`${a[1]}, de ${a[2]}`;
@@ -122,7 +151,7 @@ function menu(){
   J=null;try{speechSynthesis.cancel()}catch(e){}
   $('juego').hidden=true;cierra();$('menu').hidden=false;
   const n=Object.keys(g.h).length;$('b1').textContent=n?`Seguir con la ${ABC[g.u][0]}`:'Empezar con la A';
-  [...$('aut').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===g.aut));$('son').textContent=txSon();
+  [...$('aut').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===g.aut));$('son').textContent=txSon();verMus();musica();
   $('letras').innerHTML=ABC.map((a,i)=>`<button data-i="${i}" class="${g.h[a[0]]?'h':''}" aria-label="${a[0]} de ${a[2]}${g.h[a[0]]?', ya armado':''}">${mini(a)}${a[0]}</button>`).join('');
 }
 // Borde de una pieza: dir 0 arriba, 1 derecha, 2 abajo, 3 izquierda; s: 1 saliente, -1 entrante, 0 liso
@@ -148,7 +177,7 @@ function empieza(i){
     $('mesa').append(s);const z={k,s,x,y,ok:false};s.querySelector('.t').addEventListener('pointerdown',ev=>toma(ev,z));J.pz.push(z);
   }
   $('base').querySelector('svg').insertAdjacentHTML('beforeend',`<path class="g" d="${d}" fill="none" stroke="#14275e" stroke-opacity=".45" stroke-width="2"/>`);
-  J.ord=revuelve(J.pz.slice());acomoda();cuenta();suena('inicio');
+  J.ord=revuelve(J.pz.slice());acomoda();$('nom').className=a[2].length>9?'la':'';cuenta();suena('inicio');verMus();
 }
 const cuenta=()=>$('nom').querySelector('small').textContent=`${J.n} de ${J.pz.length} piezas`;
 // Tablero arriba y piezas abajo; con el teléfono acostado, piezas a un lado
@@ -183,12 +212,13 @@ function termina(){
   const mi=J,a=ABC[J.i],sig=(J.i+1)%ABC.length;
   g.h[a[0]]=Math.max(g.h[a[0]]||0,J.pz.length);g.u=sig;graba('abc',g);
   setTimeout(()=>{if(J!==mi)return;
-    suena('gana');J.pz.forEach(z=>z.s.remove());$('base').querySelector('.g').remove();$('base').classList.add('ya');
+    suena('gana');baja(1.500);J.pz.forEach(z=>z.s.remove());$('base').querySelector('.g').remove();$('base').classList.add('ya');
     const mas=g.aut&&sig&&tam(sig).join()!==tam(J.i).join(),n=tam(sig)[0]*tam(sig)[1];
     $('fin').innerHTML=`<b>${a[0]} de ${a[2]}</b>${mas?`<span>¡Muy bien! Ahora con ${n} piezas</span>`:sig?'':'<span>¡Terminaste todo el abecedario!</span>'}<div><button class="p" id="s1">${sig?`Sigue la ${ABC[sig][0]}`:'Volver a la A'}</button><button id="s2">Otra vez</button><button id="s3">Escuchar</button></div>`;
     $('fin').hidden=false;$('s1').onclick=()=>{suena('boton');empieza(sig)};$('s2').onclick=()=>{suena('boton');empieza(mi.i)};$('s3').onclick=()=>habla(frase(a));
     setTimeout(()=>{if(J===mi)habla(frase(a))},1300)},380);
 }
+$('mus').onclick=$('mu2').onclick=cambiaMus;
 $('oye').onclick=()=>{if(J)habla(frase(ABC[J.i]))};$('abc').onclick=menu;$('todos').onclick=()=>location.href='./';
 $('b1').onclick=()=>empieza(g.u);$('son').onclick=()=>{cambiaSon();menu()};
 $('aut').onclick=e=>{const b=e.target.closest('button');if(b){g.aut=+b.dataset.v;graba('abc',g);menu()}};
