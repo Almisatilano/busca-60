@@ -29,6 +29,8 @@
 #fin .p{grid-column:1/-1;min-height:58px;font-size:20px}
 #nom.la{font-size:17px}
 @media(max-width:360px){#nom{font-size:17px;overflow-wrap:anywhere}#nom.la{font-size:14px}#nom small{font-size:13px}#top{gap:6px}}
+.op #can{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+#can button{font-size:15px;line-height:1.2}#can button:first-child{grid-column:1/-1}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #letras{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
 #letras button{background:#fff;color:var(--noche);padding:4px;min-height:84px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:22px;line-height:1}
@@ -46,6 +48,7 @@
   <button class="p" id="b1"></button>
   <div class="op"><span>Piezas</span><div id="aut"><button data-v="0">Siempre 4</button><button data-v="1">Va creciendo</button></div></div>
   <div class="dos"><button id="mus"></button><button id="son"></button></div>
+  <div class="op"><span>Cantito de fondo (toca uno para oírlo)</span><div id="can"></div></div>
   <span>O elige una letra</span>
   <div id="letras"></div>
 </div></main>
@@ -55,7 +58,7 @@
 </main>
 <script src="comun.js"></script>
 <script>
-const g=lee('abc',{h:{},u:0,aut:1,mus:1});
+const g=lee('abc',{h:{},u:0,aut:1,mus:1,can:-1});
 Object.assign(SON,{
   toma:()=>nota(520,0,.06,.1,'triangle',620),
   // Embona: clic de la pieza y campanitas que suben; cada acierto suena un poco más agudo
@@ -112,30 +115,71 @@ function lamina(a){
   <text x="16" y="98" font-size="${L==='Ñ'?84:94}" font-weight="800" fill="#14275e">${L}<tspan font-size="66" dx="4" fill="#d11f6a">${L.toLowerCase()}</tspan></text><g transform="translate(47 100) scale(2.060)">${a[5]}</g>
   <rect x="10" y="334" width="280" height="56" rx="16" fill="#fff"/><text x="150" y="${362+t*.34}" font-size="${t.toFixed(1)}" font-weight="800" text-anchor="middle" fill="#14275e"><tspan fill="#d11f6a">${n[0]}</tspan>${n.slice(1)}</text>`;
 }
-// Música de fondo: melodía propia, como de cajita musical. Cada nota: tono (0 es do) y duración en tiempos; null es silencio
-const MEL=[[[4,1],[7,1],[12,2]],[[11,1],[9,1],[7,2]],[[9,1],[12,1],[9,1],[5,1]],[[7,3],[null,1]],[[4,1],[7,1],[12,1],[14,1]],[[16,2],[12,2]],[[14,1],[11,1],[7,1],[11,1]],[[12,3],[null,1]],
- [[9,1],[9,1],[12,2]],[[7,1],[4,1],[7,2]],[[5,1],[7,1],[9,1],[5,1]],[[7,2],[2,2]],[[9,1],[12,1],[14,1],[12,1]],[[7,2],[12,2]],[[11,1],[9,1],[7,1],[2,1]],[[0,3],[null,1]]],
- ACO=[[0,4,7],[0,4,7],[5,9,12],[0,4,7],[0,4,7],[-3,0,4],[-5,-1,2],[0,4,7],[5,9,12],[0,4,7],[2,5,9],[-5,-1,2],[5,9,12],[0,4,7],[-5,-1,2],[0,4,7]],TI=.62;
-let mg=null,mt=0,mc=0;
-const cajita=(f,t,d,v)=>{for(const [k,w] of[[1,v],[3,v*.16]]){const o=ac.createOscillator(),q=ac.createGain();o.type=k===1?'triangle':'sine';o.frequency.value=f*k;q.gain.setValueAtTime(.0001,t);q.gain.linearRampToValueAtTime(w,t+.015);q.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(q);q.connect(mg);o.start(t);o.stop(t+d+.03)}};
-const suenaMus=()=>son&&g.mus&&J&&!document.hidden&&$('aviso').hidden;
+// Cantitos cristianos infantiles cuya melodía es de dominio público, tocados por el propio juego.
+// Fuente de las notas: partituras de hymnary.org. m: melodía "nota:duración" por compás (0 es la tónica); a: acordes por
+// pulso de acompañamiento (I, IV, V); u: cuánto dura cada pulso; q: segundos por tiempo; k: tonalidad; en: notas antes del primer compás
+const CANTOS=[
+ {t:'Cristo me ama',de:'William B. Bradbury, 1862',k:0,q:.43,u:2,
+  m:'7:1 4:1 4:1 2:1|4:1 7:1 7:2|9:1 9:1 12:1 9:1|9:1 7:1 7:2|7:1 4:1 4:1 2:1|4:1 7:1 7:2|9:1 9:1 7:1 0:1|4:1 2:1 0:2|7:2 4:1 7:1|9:1 12:3|7:2 4:1 0:1|4:1 2:3|7:2 4:1 7:1|9:1 12:2 9:1|7:1 0:1 4:1 2:1|0:4',
+  a:'I I|I I|IV IV|IV I|I I|I I|IV I|V I|I I|IV IV|I I|V V|I I|IV IV|I V|I I'},
+ {t:'Cristo ama a los niñitos',de:'George F. Root, 1864',k:-2,q:.47,u:2,
+  m:'16:1 16:1 16:.75 14:.25 12:.75 9:.25|7:2 12:2|14:1 14:1 16:.75 14:.25 12:.75 16:.25|14:3 7:.75 5:.25|4:.75 7:.25 12:.75 14:.25 12:1 12:.75 11:.25|9:.75 12:.25 12:.75 9:.25 7:1 16:.75 14:.25|12:.75 11:.25 12:.75 9:.25 11:.75 7:.25 11:.75 14:.25|12:4',
+  a:'I I|I I|V I|V V|I I|IV I|IV V|I I'},
+ {t:'Nítido rayo por Cristo',de:'Edwin O. Excell, 1900',k:5,q:.235,u:3,
+  m:'-5:1 -3:1 -1:1 0:1 -3:1 0:1|-1:3 7:2 -3:1|-5:2 5:1 4:2 2:1|4:3 4:3|-5:1 -3:1 -1:1 0:1 -3:1 0:1|-1:3 7:2 -3:1|-5:2 5:1 4:2 2:1|0:5 -5:1|0:3 4:2 7:1|7:3 -1:3|7:1 5:1 2:1 -1:1 2:1 5:1|9:3 7:2 -5:1|0:3 4:2 7:1|7:3 -1:3|7:1 -1:1 2:1 5:1 4:1 2:1|0:6',
+  a:'I I|V V|V V|I I|I I|V V|V V|I I|I I|V V|V V|IV I|I I|V V|V V|I I'},
+ {t:'Cuando venga Jesucristo',de:'George F. Root, 1866',k:2,q:.42,u:1,en:'0:.5 2:.5',
+  m:'4:1 4:1 4:.5 5:.5|7:1 7:1 9:1|4:1 4:1 2:1|0:1 0:1 0:.5 2:.5|4:1 4:1 4:.5 5:.5|7:1 7:1 9:1|4:1 4:1 2:1|0:2 12:.5 11:.5|9:1 9:1 12:1|7:1 7:1 9:.75 7:.25|0:1 0:1 2:1|4:1 7:1 12:.5 11:.5|9:1 9:1 12:1|7:1 7:1 9:1|7:1 0:1 2:1|0:3',
+  a:'I - -|I - -|I - V|I - -|I - -|I - -|I - V|I - -|IV - -|I - -|I - V|I - -|IV - -|I - -|I - V|I - -'}
+];
+const GR={I:[0,4,7],IV:[5,9,12],V:[-5,-1,2]};
+// Convierte el canto en una lista de sonidos con su momento (en tiempos)
+function partitura(c){
+  const l=[],n=x=>x.split(' ').map(y=>y.split(':').map(Number));let t=0;
+  if(c.en){for(const [h,d] of n(c.en)){l.push([t,'m',h,d]);t+=d}}
+  const ac=c.a.split('|');
+  c.m.split('|').forEach((b,i)=>{let x=t;for(const [h,d] of n(b)){l.push([x,'m',h,d]);x+=d}
+    const p=ac[i].split(' ');let g='I';
+    p.forEach((q,k)=>{const y=t+k*c.u;if(q!=='-')g=q;
+      if(c.u===1)l.push([y,k&&q==='-'?'c':'b',g,1]);
+      else if(c.u===2)l.push([y,'b',g,1],[y+1,'c',g,1]);
+      else l.push([y,'b',g,1],[y+1,'c',g,1],[y+2,'c',g,1])});
+    t=x});
+  return{l:l.sort((a,b)=>a[0]-b[0]),fin:t};
+}
+let mg=null,mt=0,mi2=0,pt=null,vz=0,can=-1,mp=false;
+// Xilófono: golpe brillante que se apaga rápido
+const xilo=(f,t,d,v)=>{for(const [k,w,z] of[[1,v,1],[3.9,v*.22,.28],[2,v*.12,.6]]){const o=ac.createOscillator(),q=ac.createGain();o.type=k===1?'triangle':'sine';o.frequency.value=f*k;q.gain.setValueAtTime(.0001,t);q.gain.linearRampToValueAtTime(w,t+.006);q.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.12,d*z));o.connect(q);q.connect(mg);o.start(t);o.stop(t+Math.max(.12,d*z)+.03)}};
+const toca=(tipo,f,t,d,v)=>{const o=ac.createOscillator(),q=ac.createGain();o.type=tipo;o.frequency.value=f;q.gain.setValueAtTime(.0001,t);q.gain.linearRampToValueAtTime(v,t+.01);q.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(q);q.connect(mg);o.start(t);o.stop(t+d+.03)};
+const HZ=h=>261.630*2**(h/12);
+function suena1(c,[,k,h,d],t,vuelta){
+  if(k==='m'){xilo(HZ(h+c.k+12),t,Math.min(1.500,d*c.q*1.150+.25),.13);if(vuelta)toca('sine',HZ(h+c.k),t,Math.max(.18,d*c.q),.055)}
+  else if(k==='b'){const x=GR[h][0]+c.k;toca('triangle',HZ(x-12),t,.34,.1)}
+  else for(const x of GR[h])toca('triangle',HZ(x+c.k),t,.13,.028);
+}
+const suenaMus=()=>son&&g.mus&&(J||mp)&&!document.hidden&&$('aviso').hidden;
 function musica(){
   if(!suenaMus()){if(mg){try{mg.gain.cancelScheduledValues(0);mg.gain.value=0}catch(e){}mg=null}return}
   if(!ac||ac.state!=='running')return;
-  if(!mg||mg.context!==ac){mg=ac.createGain();mg.gain.value=1;mg.connect(ac.destination);mt=ac.currentTime+.25}
-  // Programa un compás antes de que haga falta, para que no se corte
-  while(mt<ac.currentTime+.9){
-    const H=t=>261.630*2**(t/12),c=mc%16;let t=mt;
-    for(const [n,d] of MEL[c]){if(n!==null)cajita(H(n+(mc%32>=16&&c<8?12:0)),t,d*TI*1.300,mc%32>=16&&c<8?.05:.075);t+=d*TI}
-    const [x,y,z]=ACO[c];[x-12,y,z,y].forEach((n,k)=>cajita(H(n-(k?12:0)),mt+k*TI,TI*1.400,k?.026:.045));
-    mt+=4*TI;mc++;
+  if(!mg||mg.context!==ac){mg=ac.createGain();mg.connect(ac.destination);mt=ac.currentTime+.2;mi2=0;vz=0;if(can<0)can=g.can>=0?g.can:0;pt=partitura(CANTOS[can])}
+  // Programa los sonidos un segundo antes de que hagan falta, para que no se corte
+  for(;;){
+    const c=CANTOS[can],n=pt.l[mi2];
+    if(!n){
+      // Cada canto suena dos veces y sigue el próximo, a menos que se haya elegido uno
+      mt+=(pt.fin+(vz?2:0))*c.q;mi2=0;if(vz){vz=0;if(!(g.can>=0))can=(can+1)%CANTOS.length;pt=partitura(CANTOS[can])}else vz=1;
+      if(mt>ac.currentTime+1)break;continue;
+    }
+    const t=mt+n[0]*c.q;if(t>ac.currentTime+1)break;suena1(c,n,Math.max(t,ac.currentTime),vz);mi2++;
   }
 }
+// Cambia de canto; i=-1 los toca todos en orden
+function canto(i){g.can=i;graba('abc',g);can=i>=0?i:0;if(mg){try{mg.gain.cancelScheduledValues(0);mg.gain.value=0}catch(e){}}mg=null;g.mus=1;mp=true;verMus();musica()}
 setInterval(musica,200);
 // Baja la música mientras habla o festeja
 function baja(seg){if(mg&&ac)try{const n=ac.currentTime,q=mg.gain;q.cancelScheduledValues(n);q.setTargetAtTime(.18,n,.08);q.setTargetAtTime(1,n+seg,.4)}catch(e){}}
 const cambiaMus=()=>{g.mus=g.mus?0:1;graba('abc',g);verMus();musica()};
-function verMus(){$('mus').textContent=g.mus?'Música: activada':'Música: apagada';$('mu2').setAttribute('aria-pressed',!!g.mus);$('mu2').style.opacity=g.mus?1:.45}
+function verMus(){$('mus').textContent=g.mus?'Música: activada':'Música: apagada';$('mu2').setAttribute('aria-pressed',!!g.mus);$('mu2').style.opacity=g.mus?1:.45;[...$('can').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===(g.can>=0?g.can:-1)))}
 // Voz del teléfono: "A de abeja"
 function habla(x){
   if(!son||!window.speechSynthesis)return;
@@ -148,7 +192,7 @@ const TAM=[[2,2],[2,3],[2,4],[2,5],[3,4],[3,5],[4,5]];
 const tam=i=>TAM[g.aut?Math.min(6,i>>2):0];
 let J=null;
 function menu(){
-  J=null;try{speechSynthesis.cancel()}catch(e){}
+  if(J)mp=false;J=null;try{speechSynthesis.cancel()}catch(e){}
   $('juego').hidden=true;cierra();$('menu').hidden=false;
   const n=Object.keys(g.h).length;$('b1').textContent=n?`Seguir con la ${ABC[g.u][0]}`:'Empezar con la A';
   [...$('aut').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===g.aut));$('son').textContent=txSon();verMus();musica();
@@ -218,6 +262,8 @@ function termina(){
     $('fin').hidden=false;$('s1').onclick=()=>{suena('boton');empieza(sig)};$('s2').onclick=()=>{suena('boton');empieza(mi.i)};$('s3').onclick=()=>habla(frase(a));
     setTimeout(()=>{if(J===mi)habla(frase(a))},1300)},380);
 }
+$('can').innerHTML=[['-1','Todos en orden'],...CANTOS.map((c,i)=>[i,c.t])].map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('');
+$('can').onclick=e=>{const b=e.target.closest('button');if(b)canto(+b.dataset.v)};
 $('mus').onclick=$('mu2').onclick=cambiaMus;
 $('oye').onclick=()=>{if(J)habla(frase(ABC[J.i]))};$('abc').onclick=menu;$('todos').onclick=()=>location.href='./';
 $('b1').onclick=()=>empieza(g.u);$('son').onclick=()=>{cambiaSon();menu()};
