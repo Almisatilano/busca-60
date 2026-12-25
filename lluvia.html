@@ -39,7 +39,7 @@
 <main id="menu" class="v"><div>
   <a id="casa" href="./">← Todos los juegos</a>
   <h1>Lluvia de números</h1>
-  <p>Resuelve cada operación antes de que la gota caiga al mar. Cada gota que cae hace subir el agua: a la tercera se acaba. La gota rosa revienta todas las que estén en el aire. Empieza fácil y va acelerando sola.</p>
+  <p>Resuelve cada operación antes de que la gota caiga al mar. Cada gota que cae hace subir el agua: a la tercera se acaba. Cada 20 operaciones llega la gota rosa: revienta todas y, desde ahí, el juego va más rápido y las operaciones se combinan.</p>
   <div class="rec" id="rec"></div>
   <button class="p" id="b1">Jugar</button>
   <div class="op"><span>Operaciones</span><div id="ops"><button data-o="+" aria-label="Sumas">+</button><button data-o="−" aria-label="Restas">−</button><button data-o="×" aria-label="Multiplicaciones">×</button><button data-o="÷" aria-label="Divisiones">÷</button></div></div>
@@ -74,6 +74,32 @@ function opera(n,o=g.ops[ri(g.ops.length)]){
   if(o==='×'){a=en(n<4?1:2,m);b=en(n<4?1:2,m+1);if(ri(2))[a,b]=[b,a];return{t:`${a} × ${b}`,r:a*b}}
   b=en(2,f+1);a=en(1,m);return{t:`${a*b} ÷ ${b}`,r:a};
 }
+// Combinadas: aparecen poco a poco según las aceleraciones (t) y solo usan las operaciones elegidas en el menú
+const COMB=[
+ // desde, operaciones que usa, cómo se arma (k: tamaño de los números)
+ [1,'+',k=>{const a=en(1,k),b=en(1,k),c=en(1,k);return[`${a} + ${b} + ${c}`,a+b+c]}],
+ [1,'+−',k=>{const a=en(2,k+3),b=en(1,k),c=en(1,a+b);return[`${a} + ${b} − ${c}`,a+b-c]}],
+ [2,'−',k=>{const b=en(1,k),c=en(1,k),r=en(0,k);return[`${b+c+r} − ${b} − ${c}`,r]}],
+ [2,'×+',k=>{const a=en(2,k),b=en(2,5),c=en(1,k);return[`${a} × ${b} + ${c}`,a*b+c]}],
+ [3,'×−',k=>{const a=en(2,k),b=en(2,5),c=en(1,Math.min(9,a*b));return[`${a} × ${b} − ${c}`,a*b-c]}],
+ [3,'×+',k=>{const a=en(2,k),b=en(2,5),c=en(1,k);return[`${c} + ${a} × ${b}`,c+a*b]}],
+ [4,'÷+',k=>{const a=en(2,k),b=en(2,5),c=en(1,k);return[`${a*b} ÷ ${b} + ${c}`,a+c]}],
+ [4,'×',k=>{const a=en(2,5),b=en(2,4),c=en(2,4);return[`${a} × ${b} × ${c}`,a*b*c]}],
+ [5,'÷−',k=>{const a=en(2,k),b=en(2,5),c=en(1,a);return[`${a*b} ÷ ${b} − ${c}`,a-c]}],
+ [5,'×−',k=>{const a=en(2,5),b=en(2,5),r=en(1,k);return[`${a*b+r} − ${a} × ${b}`,r]}],
+ [6,'×+',k=>{const a=en(1,k),b=en(1,k),c=en(2,5);return[`(${a} + ${b}) × ${c}`,(a+b)*c]}],
+ [6,'×÷',k=>{const a=en(2,k),b=en(2,4),c=en(2,5);return[`${a*b} ÷ ${b} × ${c}`,a*c]}],
+ [7,'×−',k=>{const r=en(1,k),b=en(1,k),c=en(2,5);return[`(${r+b} − ${b}) × ${c}`,r*c]}],
+ [7,'÷+',k=>{const c=en(2,5),q=en(2,k),a=en(1,c*q-1);return[`(${a} + ${c*q-a}) ÷ ${c}`,q]}]
+];
+function combina(t){
+  const l=COMB.filter(c=>c[0]<=t&&[...c[1]].every(o=>g.ops.includes(o)));if(!l.length)return null;
+  // De las que ya tocan, se prefieren las más nuevas
+  const c=l[Math.max(ri(l.length),ri(l.length))],[x,v]=c[2](Math.min(12,4+t));return{t:x,r:v,com:1};
+}
+// Cuántas salen combinadas: 1 de cada 4 tras la primera rosa y hasta 3 de cada 4
+const parte=t=>t<1?0:Math.min(.75,.15+t*.1);
+const saca=t=>(Math.random()<parte(t)&&combina(t))||opera(1+t*2);
 let J=null,cor=false,ult=0;
 function menu(){
   cor=false;J=null;$('juego').hidden=true;cierra();$('menu').hidden=false;
@@ -83,32 +109,42 @@ function menu(){
 }
 function empieza(){
   cierra();$('menu').hidden=true;$('juego').hidden=false;$('cielo').querySelectorAll('.gota,.mas').forEach(e=>e.remove());
-  J={t:0,pts:0,bue:0,err:0,mal:0,g:[],sig:.4,esp:8,txt:'',car:-1,uso:[]};mar();datos();ve('');suena('inicio');cor=true;ult=performance.now();
+  J={t:0,dt:0,ros:0,pts:0,bue:0,err:0,mal:0,g:[],sig:.4,txt:'',car:-1};mar();datos();ve('');suena('inicio');cor=true;ult=performance.now();
 }
 const mar=()=>$('mar').style.height=[9,17,25,40][J.mal]+'%';
-// Cada 20 operaciones resueltas acelera solo (J.t cuenta las aceleraciones): segundos que tarda en caer y segundos entre gotas
+// Cada 20 resueltas sale la gota rosa; al reventarla empieza la siguiente velocidad (J.t). Segundos que tarda en caer y segundos entre gotas
 const CADA=20,cae=()=>Math.max(5,14.500*.88**J.t),cada=()=>Math.max(1.300,3.400*.9**J.t);
 function datos(){$('nom').innerHTML=`${J.bue} ${J.bue===1?'resuelta':'resueltas'}<small>${J.mal} de 3 gotas al mar</small>`;$('pts').innerHTML=`${J.pts}<small>Récord: ${Math.max(g.rec,J.pts)}</small>`}
 function ve(t){J.txt=t;$('vis').textContent=t||'·'}
+// Busca un hueco donde la gota nueva no se encime con otra, ni ahora ni al ir cayendo
+function hueco(an,al,v,w){
+  let mejor=-1e9,px=0;const V=$('cielo').clientHeight*.91+20;
+  for(let k=0;k<24;k++){const x=2+Math.random()*(w-an-4);let m=1e6;
+    for(const o of J.g)if(x<o.px+o.an-4&&o.px<x+an-4){const q=Math.max(0,(V-o.y)/(o.v*V));m=Math.min(m,o.y,o.y-(v-o.v)*V*q)}
+    if(m>mejor){mejor=m;px=x}if(m>=1e6)break}
+  return mejor>=-al*.12?px:null;
+}
 function gota(){
-  const x=--J.esp<=0;if(x)J.esp=9+ri(5);
-  let q,k=0;do q=opera(1+J.t*2);while(k++<25&&J.g.some(o=>o.t===q.t||o.r===q.r));
-  const w=$('cielo').clientWidth,n=Math.max(1,Math.floor(w/90)),l=Array.from({length:n},(_,i)=>i).filter(i=>!J.uso.slice(-Math.min(2,n-1)).includes(i)),c=l[ri(l.length)];J.uso.push(c);
+  // La rosa sale al juntar 20; si se te cae, vuelve unas gotas después
+  const x=J.bue-J.dt>=CADA&&--J.ros<=0&&!J.g.some(o=>o.x);
+  let q,k=0;do q=x?opera(1+J.t*2):saca(J.t);while(k++<25&&J.g.some(o=>o.t===q.t||o.r===q.r));
+  const w=$('cielo').clientWidth,L=q.t.length,an=L>11?136:L>8?122:L>7?108:L>6?98:86,al=an*1.210,v=(q.com?.78:1)/cae(),px=hueco(an,al,v,w);
+  if(px===null)return false;
+  if(x)J.ros=5;
   const e=document.createElement('div');e.className='gota'+(x?' x':'');
-  e.innerHTML=`<svg viewBox="0 0 86 104" preserveAspectRatio="none" aria-hidden="true"><path d="M43 2C55 26 82 42 82 64a39 38 0 0 1-78 0C4 42 31 26 43 2z" fill="${x?'#ff5fa2':'#2a63dc'}" stroke="#fff" stroke-width="3"/><path d="M20 78a27 26 0 0 0 13 14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/></svg><b></b>`;
-  e.querySelector('b').textContent=q.t;
-  // La gota crece con la operación y la letra se mide, para que siempre quepa completa
-  const an=q.t.length>7?108:q.t.length>6?98:86,al=an*1.210,b=e.querySelector('b');e.style.width=an+'px';e.style.height=al+'px';
-  $('mar').before(e);b.style.fontSize=Math.min(25,Math.floor(23*an*.76/(b.offsetWidth||1)*10)/10)+'px';
-  const G={...q,x,e,al,v:1/cae(),px:Math.max(2,Math.min(w-an-2,c*w/n+(w/n-an)/2)),y:-al};J.g.push(G);lugar(G);suena(x?'rosa':'gota');
+  e.innerHTML=`<svg viewBox="0 0 86 104" preserveAspectRatio="none" aria-hidden="true"><path d="M43 2C55 26 82 42 82 64a39 38 0 0 1-78 0C4 42 31 26 43 2z" fill="${x?'#ff5fa2':q.com?'#6a3fd0':'#2a63dc'}" stroke="#fff" stroke-width="3"/><path d="M20 78a27 26 0 0 0 13 14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/></svg><b></b>`;
+  // La letra se mide, para que la operación siempre quepa completa
+  const b=e.querySelector('b');b.textContent=q.t;e.style.width=an+'px';e.style.height=al+'px';$('mar').before(e);
+  b.style.fontSize=Math.min(25,Math.floor(23*an*.79/(b.offsetWidth||1)*10)/10)+'px';
+  const G={...q,x,e,an,al,v,px,y:-al};J.g.push(G);lugar(G);suena(x?'rosa':'gota');return true;
 }
 const lugar=o=>o.e.style.transform=`translate(${o.px}px,${o.y}px)`;
 function quita(o,c){J.g.splice(J.g.indexOf(o),1);if(c){o.e.style.transform='none';o.e.style.left=o.px+'px';o.e.style.top=o.y+'px';o.e.classList.add('pum');setTimeout(()=>o.e.remove(),300)}else o.e.remove()}
 function mas(o,p){const m=document.createElement('div');m.className='mas';m.textContent='+'+p;m.style.left=o.px+22+'px';m.style.top=Math.max(4,o.y+30)+'px';$('cielo').append(m);setTimeout(()=>m.remove(),800)}
 function revienta(l){
   const x=l.some(o=>o.x),t=x?J.g.slice():l;
-  t.forEach(o=>{const p=10*(J.t+1)*(o.x?2:1);J.pts+=p;J.bue++;quita(o,1);mas(o,p)});
-  suena(x?'todas':'bien',J.bue);const n=Math.floor(J.bue/CADA);if(n>J.t){J.t=n;suena('sube');const m=document.createElement('div');m.className='mas ya';m.textContent='¡Más rápido!';$('cielo').append(m);setTimeout(()=>m.remove(),1500)}
+  t.forEach(o=>{const p=10*(J.t+1)*(o.x||o.com?2:1);J.pts+=p;J.bue++;quita(o,1);mas(o,p)});
+  suena(x?'todas':'bien',J.bue);if(x){J.t++;J.dt=J.bue;J.ros=0;setTimeout(()=>suena('sube'),350);const m=document.createElement('div');m.className='mas ya';m.textContent='¡Más rápido!';$('cielo').append(m);setTimeout(()=>m.remove(),1500)}
   ve('');datos();if(!J.g.length)J.sig=Math.min(J.sig,.5);
 }
 function tecla(k){
@@ -124,7 +160,7 @@ function tecla(k){
 function falla(){J.err++;suena('mal');const v=$('vis');v.classList.remove('mal');void v.offsetWidth;v.classList.add('mal');setTimeout(()=>v.classList.remove('mal'),260);setTimeout(()=>{if(J)ve('')},0)}
 function avanza(dt){
   const h=$('cielo').clientHeight,m=h*(1-parseFloat($('mar').style.height)/100);
-  if((J.sig-=dt)<=0){gota();J.sig=cada()}
+  if((J.sig-=dt)<=0)J.sig=gota()?cada():.25;
   for(const o of J.g.slice()){
     o.y+=(h*.91+20)*o.v*dt;
     // Alerta, una sola vez por gota, cuando ya casi toca el agua
